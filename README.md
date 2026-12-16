@@ -5,12 +5,12 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 ## Project Overview
 
 - **Goal:** To create a data-driven tool for automatic and dynamic scheduling of hospital-at-home teams, leveraging RL for realistic, robust, and generalizable route planning.
-- **Technology Readiness Level:** TRL 2 — validated in laboratory conditions with simulated data.
+- **Technology Readiness Level:** TRL 2 — technological formulation / proof-of-concept validated on simulated data (see `docs/documento-tecnico-hhc-rl.md`).
 - **Main Components:**
-    - Custom OpenAI Gym-compatible environment (`RealisticHomeCareEnv`) reflecting real-world constraints.
-    - Simulation and visualization scripts for teams and patients.
-    - RL training with Stable-Baselines3 DQN.
-    - Performance metrics, route visualizations, and Excel export.
+    - Custom Gymnasium environment (`RealisticHomeCareEnv`) with enriched observations and action masking at evaluation.
+    - Multi-day curriculum DQN training (Stable-Baselines3) in `notebooks/HHC_RL.ipynb`.
+    - Performance metrics, route/Gantt visualizations, and Excel export.
+    - Spanish technical document with Resumen, Solución Propuesta, Prueba conceptual and Algoritmo 1.
 
 ## Features
 
@@ -46,10 +46,10 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 
 ## File Structure
 
-- `rl_hhc_notebook.ipynb` — Main notebook with all code blocks.
-- `entorno.py` — Environment definition (if used as a script/module).
-- `entrenamiento.py` — Training script (optional if not using notebook).
-- `evaluacion.py` — Evaluation and visualization (optional).
+- `notebooks/HHC_RL.ipynb` — Main notebook (executed outputs included).
+- `notebooks/figures/` — Learning curves, maps, Gantt and compliance plots.
+- `docs/documento-tecnico-hhc-rl.md` — Documento técnico (español, TRL 2).
+- `src/entorno.py`, `src/entrenamiento.py`, `src/evaluacion.py` — Modular scripts (optional).
 - `requirements.txt` — Python dependencies.
 - `.gitignore` — Files/folders ignored by Git.
 
@@ -61,7 +61,7 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 
 ## Results
 
-The RL model achieves robust assignment of teams and generates detailed, feasible daily itineraries for all patients, with high compliance within care windows. Visualizations and exported reports are included for further analysis.
+In the current demo evaluation (20 simulated days, seed 42): full daily coverage (**8/8** patients attended each day), **48.1%** of visits inside the time window (**77 / 160**), and mean episode reward **-4647.14**. See the notebook outputs and `docs/documento-tecnico-hhc-rl.md` for the full per-day table.
 
 ## Future Work
 

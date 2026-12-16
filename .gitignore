@@ -67,3 +67,8 @@ mlruns/
 
 # Excel temp
 ~$*.xls*
+
+# Trained SB3 models
+modelo_rl_hhc.zip
+**/modelo_rl_hhc.zip
+**/tb_hhc_rl/
