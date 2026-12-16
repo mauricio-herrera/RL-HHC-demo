@@ -48,6 +48,9 @@ tb_hhc_rl/
 *.bak
 *.tmp
 
+# Keep committed notebook demo data/metrics (path below is intentional)
+# notebooks/data/ is tracked
+
 # Model weights/checkpoints
 *.pt
 *.pth
