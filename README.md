@@ -42,16 +42,31 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 
 4. **Results**
     - View performance plots directly in the notebook.
+    - Committed figures live under `notebooks/figures/` (including the Day-1 solution map).
     - Itinerary Excel files are saved as `itinerario_rl_hhc.xlsx`.
 
 ## File Structure
 
 - `notebooks/HHC_RL.ipynb` — Main notebook (executed outputs included).
-- `notebooks/figures/` — Learning curves, maps, Gantt and compliance plots.
+- `notebooks/figures/` — Learning curves, solution map, Gantt and compliance plots.
 - `docs/documento-tecnico-hhc-rl.md` — Documento técnico (español, TRL 2).
 - `src/entorno.py`, `src/entrenamiento.py`, `src/evaluacion.py` — Modular scripts (optional).
 - `requirements.txt` — Python dependencies.
 - `.gitignore` — Files/folders ignored by Git.
+
+## Figures (committed)
+
+| Figure | Description |
+|---|---|
+| [`notebooks/figures/mapa_solucion_dia1.png`](notebooks/figures/mapa_solucion_dia1.png) | **Solution map** — team bases, directed routes, visit order, arrival time, in/out window |
+| [`notebooks/figures/mapa_dia1.png`](notebooks/figures/mapa_dia1.png) | Operational layout of bases and patients (Day 1) |
+| [`notebooks/figures/rutas_dia1.png`](notebooks/figures/rutas_dia1.png) | Same solution map exported as route view |
+| [`notebooks/figures/gantt_dia1.png`](notebooks/figures/gantt_dia1.png) | Day-1 Gantt itinerary vs time windows |
+| [`notebooks/figures/curva_aprendizaje.png`](notebooks/figures/curva_aprendizaje.png) | DQN learning curve |
+| [`notebooks/figures/rendimiento_por_dia.png`](notebooks/figures/rendimiento_por_dia.png) | In/out-window visits and reward by day |
+| [`notebooks/figures/cumplimiento_heatmap_equipos.png`](notebooks/figures/cumplimiento_heatmap_equipos.png) | Compliance heatmap and per-team breakdown |
+
+![Mapa de la solución — Día 1](notebooks/figures/mapa_solucion_dia1.png)
 
 ## Requirements
 

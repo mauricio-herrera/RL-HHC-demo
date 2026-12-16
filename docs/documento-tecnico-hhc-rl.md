@@ -49,7 +49,7 @@ Cada día se dispone de un conjunto fijo de pacientes con ubicación, ventana ho
    - `ValidActionWrapper` para mejorar la exploración.
    - Red MLP `[256, 256]`, DQN con buffer 150 000.
 4. **Evaluación**: predicción determinista eligiendo \(\arg\max_a Q(s,a)\) **solo entre acciones válidas** (paciente libre + tipo compatible).
-5. **Visualización**: mapa operativo, curva de aprendizaje, barras de cumplimiento, heatmap, Gantt e itinerarios por equipo; exportación Excel.
+5. **Visualización**: mapa operativo, **mapa de la solución** (rutas dirigidas, orden de visita, hora y cumplimiento de ventana), curva de aprendizaje, barras de cumplimiento, heatmap, Gantt e itinerarios por equipo; exportación Excel.
 
 ### 2.3 Madurez (TRL 2)
 
@@ -75,8 +75,9 @@ Un agente DQN, con observación que incluye tipos de equipo/paciente y entrenami
 
 - **Cobertura:** 8 pacientes atendidos en cada uno de los 20 días.
 - **Ventana horaria:** 77 de 160 visitas dentro de ventana (**48.1%**).
-- **Itinerarios:** se generan Gantt y rutas por equipo (día 1) y se exporta `itinerario_rl_hhc.xlsx`.
-- **Aprendizaje:** curva de recompensa episódica con media móvil documentada en `figures/curva_aprendizaje.png`.
+- **Itinerarios:** se generan Gantt y el mapa geográfico de la solución (día 1) y se exporta `itinerario_rl_hhc.xlsx`.
+- **Mapa de la solución:** `notebooks/figures/mapa_solucion_dia1.png` muestra bases, rutas con flechas, orden de visitas, hora de llegada y visitas en/fuera de ventana.
+- **Aprendizaje:** curva de recompensa episódica con media móvil documentada en `notebooks/figures/curva_aprendizaje.png`.
 
 La prueba conceptual se considera **satisfecha a nivel TRL 2**: el sistema aprende una política operativa completa (cubre la demanda) bajo restricciones realistas simplificadas. Mejorar el % en ventana y la recompensa (p. ej. Maskable PPO, datos reales, baseline OR-Tools) es trabajo de etapas posteriores (TRL 3–4+).
 
@@ -158,12 +159,15 @@ Salida:  política π_θ, métricas M
 
 ### Figuras asociadas
 
-- `notebooks/figures/mapa_dia1.png` — mapa operativo día 1  
+- `notebooks/figures/mapa_solucion_dia1.png` — **mapa de la solución** (rutas, orden, hora, ventanas)  
+- `notebooks/figures/mapa_dia1.png` — mapa operativo (bases y pacientes) día 1  
+- `notebooks/figures/rutas_dia1.png` — misma vista de solución / rutas por equipo  
 - `notebooks/figures/curva_aprendizaje.png` — aprendizaje DQN  
 - `notebooks/figures/rendimiento_por_dia.png` — visitas en/fuera de ventana  
 - `notebooks/figures/cumplimiento_heatmap_equipos.png` — heatmap y equipos  
 - `notebooks/figures/gantt_dia1.png` — Gantt del itinerario  
-- `notebooks/figures/rutas_dia1.png` — rutas por equipo  
+
+![Mapa de la solución — Día 1](../notebooks/figures/mapa_solucion_dia1.png)
 
 ---
 
