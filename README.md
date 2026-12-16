@@ -8,15 +8,15 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 - **Technology Readiness Level:** TRL 2 — technological formulation / proof-of-concept validated on simulated data (see `docs/documento-tecnico-hhc-rl.md`).
 - **Main Components:**
     - Custom Gymnasium environment (`RealisticHomeCareEnv`) with enriched observations and action masking at evaluation.
-    - Multi-day curriculum DQN training (Stable-Baselines3) in `notebooks/HHC_RL.ipynb`.
+    - Multi-day curriculum DQN training (Stable-Baselines3) in `notebooks/HHC_RL.ipynb` and `notebooks/run_hhc_pipeline.py`.
     - Performance metrics, route/Gantt visualizations, and Excel export.
     - Spanish technical document with Resumen, Solución Propuesta, Prueba conceptual and Algoritmo 1.
 
 ## Features
 
-- Multi-team, multi-patient simulation with user-defined constraints.
-- Realistic patient windows, care times, and compatibility by team type.
-- Penalty and reward structure to promote feasible, timely itineraries.
+- Scaled multi-team, multi-patient simulation (**15 patients/day**, 4 teams, 20 days).
+- Staggered patient windows, care times, and compatibility by team type.
+- Window-oriented reward, in-window action masking, and EDD-biased curriculum.
 - Output includes detailed itineraries and statistical summaries.
 
 ## How to Use
@@ -34,23 +34,32 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
     pip install -r requirements.txt
     ```
 
-3. **Run the Jupyter notebook**
+3. **Train + evaluate (recommended end-to-end script)**
+    ```bash
+    cd notebooks
+    python run_hhc_pipeline.py
+    ```
+    This runs the full curriculum (~320k timesteps), writes figures under `figures/`, and saves metrics to `data/metrics.json`.
+
+4. **Or run the Jupyter notebook**
     ```bash
     jupyter lab
     ```
-    Open the notebook and execute the cells step by step.
+    Open `notebooks/HHC_RL.ipynb`. If `modelo_rl_hhc.zip` already exists it is reused; set `FORCE_RETRAIN=1` to retrain from scratch.
 
-4. **Results**
+5. **Results**
     - View performance plots directly in the notebook.
     - Committed figures live under `notebooks/figures/` (including the Day-1 solution map).
-    - Itinerary Excel files are saved as `itinerario_rl_hhc.xlsx`.
+    - Itinerary Excel / metrics live under `notebooks/data/`.
 
 ## File Structure
 
 - `notebooks/HHC_RL.ipynb` — Main notebook (executed outputs included).
+- `notebooks/run_hhc_pipeline.py` — End-to-end train/eval/figure pipeline.
 - `notebooks/figures/` — Learning curves, solution map, Gantt and compliance plots.
+- `notebooks/data/` — Simulated demand CSV, itinerary Excel, `metrics.json`.
 - `docs/documento-tecnico-hhc-rl.md` — Documento técnico (español, TRL 2).
-- `src/entorno.py`, `src/entrenamiento.py`, `src/evaluacion.py` — Modular scripts (optional).
+- `src/entorno.py`, `src/entrenamiento.py`, `src/evaluacion.py` — Modular scripts (optional / legacy).
 - `requirements.txt` — Python dependencies.
 - `.gitignore` — Files/folders ignored by Git.
 
@@ -76,7 +85,14 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 
 ## Results
 
-In the current demo evaluation (20 simulated days, seed 42): full daily coverage (**8/8** patients attended each day), **48.1%** of visits inside the time window (**77 / 160**), and mean episode reward **-4647.14**. See the notebook outputs and `docs/documento-tecnico-hhc-rl.md` for the full per-day table.
+| Metric | Current (scaled) | Previous baseline |
+|---|---|---|
+| Patients / day | **15 / 15** (full coverage) | 8 / 8 |
+| Teams | **4** | 3 |
+| In-window visits | **193 / 300 = 64.3%** | 77 / 160 = 48.1% |
+| Mean episode reward | **-4600.04** | -4647.14 |
+
+Evaluation uses 20 simulated days, seed 42. See notebook outputs and `docs/documento-tecnico-hhc-rl.md` for the full per-day table.
 
 ## Future Work
 
