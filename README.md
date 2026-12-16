@@ -5,7 +5,7 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 ## Project Overview
 
 - **Goal:** To create a data-driven tool for automatic and dynamic scheduling of hospital-at-home teams, leveraging RL for realistic, robust, and generalizable route planning.
-- **Technology Readiness Level:** TRL 4 — validated in laboratory conditions with simulated data.
+- **Technology Readiness Level:** TRL 2 — validated in laboratory conditions with simulated data.
 - **Main Components:**
     - Custom OpenAI Gym-compatible environment (`RealisticHomeCareEnv`) reflecting real-world constraints.
     - Simulation and visualization scripts for teams and patients.
