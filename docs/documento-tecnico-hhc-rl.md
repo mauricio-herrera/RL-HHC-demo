@@ -169,16 +169,53 @@ Salida:  política π_θ, métricas M
 - `notebooks/figures/rendimiento_por_dia.png` — visitas en/fuera de ventana  
 - `notebooks/figures/cumplimiento_heatmap_equipos.png` — heatmap y equipos  
 - `notebooks/figures/gantt_dia1.png` — Gantt del itinerario  
+- `notebooks/figures/comparacion_ortools_vs_rl.png` — comparación OR-Tools vs RL  
+- `notebooks/figures/mapa_solucion_ortools_dia1.png` — mapa OR-Tools día 1  
 
 ![Mapa de la solución — Día 1](../notebooks/figures/mapa_solucion_dia1.png)
 
 ---
 
-## 6. Limitaciones y próximos pasos
+## 6. Baseline OR-Tools (calibración formal)
+
+Se formalizó el mismo escenario HHC (CSV de demanda con semilla 42, 15 pacientes/día, 4 equipos A/B) como **VRPTW multi-depósito con ventanas blandas** (`notebooks/run_ortools_baseline.py`):
+
+| Elemento | Modelo OR-Tools |
+|---|---|
+| Vehículos / depósitos | 4 equipos; salida/regreso a su base a las 08:00 |
+| Travel time | Idéntico al entorno RL: `int(||Δpos||₂ · 10 · 5)` |
+| Ventanas | Soft upper en `window_end`; espera si llega antes de `window_start` |
+| Tipos A/B | `VehicleVar` restringido a equipos compatibles (+ sentinel unperformed) |
+| Objetivo del solver | Minimizar travel + penalización por atraso (+ overtime de retorno) |
+| Cobertura | Penalización alta por no atender; reparación EDD si el solver deja drops |
+
+### Head-to-head (20 días)
+
+| Métrica | RL (DQN) | OR-Tools |
+|---|---|---|
+| En ventana | **193 / 300 = 64.3%** | **193 / 300 = 64.3%** |
+| Cobertura | 100% | 100% |
+| Runtime | política entrenada | ~15 s/día (límite de búsqueda) |
+| Objetivo medio | recompensa −4600.04 | ~6.8×10⁴ (travel + soft late) |
+
+El agregado empata; a nivel diario hay ganadores distintos (p. ej. día 1: OR 11 vs RL 8; día 12: RL 10 vs OR 7). Figuras: `comparacion_ortools_vs_rl.png`, `mapa_solucion_ortools_dia1.png`.
+
+### Caveats de modelado
+
+- **OR optimiza** travel + soft lateness; **RL optimiza** una recompensa shaped (bonus en ventana +180, visita +35, holgura, cierre del día; penaliza viaje/retraso/espera/overtime).
+- El % en ventana OR se mide **rejugando** las rutas con las reglas temporales del entorno RL.
+- Ventanas **blandas** permiten cobertura completa comparable al RL; TW duras dejarían más visitas sin atender.
+- En 6/20 días el solver devolvió solución parcial y se aplicó reparación EDD para igualar cobertura.
+
+![OR-Tools vs RL](../notebooks/figures/comparacion_ortools_vs_rl.png)
+
+---
+
+## 7. Limitaciones y próximos pasos
 
 - Escenario **sintético** (no datos hospitalarios reales).
 - La evaluación mezcla Q con EDD bajo máscara; Maskable PPO nativo podría simplificar el apilado.
-- La recompensa aún no está calibrada contra un baseline OR-Tools formal.
+- Calibrar la recompensa RL hacia el objetivo operacional OR (travel + soft late).
 - Escalamiento a flotas y geografías reales, tráfico urbano.
 
-**Siguiente madurez sugerida (TRL 3):** validación con datos semi-reales, baseline OR y métricas clínicas acordadas con stakeholders.
+**Siguiente madurez sugerida (TRL 3):** validación con datos semi-reales y métricas clínicas acordadas con stakeholders.

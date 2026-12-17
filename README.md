@@ -41,23 +41,31 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
     ```
     This runs the full curriculum (~320k timesteps), writes figures under `figures/`, and saves metrics to `data/metrics.json`.
 
-4. **Or run the Jupyter notebook**
+4. **OR-Tools formal baseline (same instances)**
+    ```bash
+    cd notebooks
+    python run_ortools_baseline.py
+    ```
+    Solves each day as multi-depot VRP-TW (soft windows), writes `figures/comparacion_ortools_vs_rl.png`, `figures/mapa_solucion_ortools_dia1.png`, and `data/ortools_baseline_metrics.json`.
+
+5. **Or run the Jupyter notebook**
     ```bash
     jupyter lab
     ```
-    Open `notebooks/HHC_RL.ipynb`. If `modelo_rl_hhc.zip` already exists it is reused; set `FORCE_RETRAIN=1` to retrain from scratch.
+    Open `notebooks/HHC_RL.ipynb`. If `modelo_rl_hhc.zip` already exists it is reused; set `FORCE_RETRAIN=1` to retrain from scratch. Section 6 loads the OR-Tools comparison.
 
-5. **Results**
+6. **Results**
     - View performance plots directly in the notebook.
-    - Committed figures live under `notebooks/figures/` (including the Day-1 solution map).
+    - Committed figures live under `notebooks/figures/` (including RL and OR-Tools Day-1 maps).
     - Itinerary Excel / metrics live under `notebooks/data/`.
 
 ## File Structure
 
 - `notebooks/HHC_RL.ipynb` — Main notebook (executed outputs included).
 - `notebooks/run_hhc_pipeline.py` — End-to-end train/eval/figure pipeline.
-- `notebooks/figures/` — Learning curves, solution map, Gantt and compliance plots.
-- `notebooks/data/` — Simulated demand CSV, itinerary Excel, `metrics.json`.
+- `notebooks/run_ortools_baseline.py` — Formal OR-Tools VRP-TW baseline vs RL.
+- `notebooks/figures/` — Learning curves, solution maps (RL + OR-Tools), Gantt and compliance plots.
+- `notebooks/data/` — Simulated demand CSV, itineraries, `metrics.json`, `ortools_baseline_metrics.json`.
 - `docs/documento-tecnico-hhc-rl.md` — Documento técnico (español, TRL 2).
 - `src/entorno.py`, `src/entrenamiento.py`, `src/evaluacion.py` — Modular scripts (optional / legacy).
 - `requirements.txt` — Python dependencies.
@@ -74,32 +82,40 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 | [`notebooks/figures/curva_aprendizaje.png`](notebooks/figures/curva_aprendizaje.png) | DQN learning curve |
 | [`notebooks/figures/rendimiento_por_dia.png`](notebooks/figures/rendimiento_por_dia.png) | In/out-window visits and reward by day |
 | [`notebooks/figures/cumplimiento_heatmap_equipos.png`](notebooks/figures/cumplimiento_heatmap_equipos.png) | Compliance heatmap and per-team breakdown |
+| [`notebooks/figures/comparacion_ortools_vs_rl.png`](notebooks/figures/comparacion_ortools_vs_rl.png) | **OR-Tools vs RL** in-window visits by day |
+| [`notebooks/figures/mapa_solucion_ortools_dia1.png`](notebooks/figures/mapa_solucion_ortools_dia1.png) | OR-Tools Day-1 solution map |
+| [`notebooks/figures/ortools_runtime_objective.png`](notebooks/figures/ortools_runtime_objective.png) | OR-Tools runtime and objective by day |
 
 ![Mapa de la solución — Día 1](notebooks/figures/mapa_solucion_dia1.png)
+
+![OR-Tools vs RL](notebooks/figures/comparacion_ortools_vs_rl.png)
 
 ## Requirements
 
 - Python 3.8+
-- `gymnasium`, `stable-baselines3`, `pandas`, `numpy`, `matplotlib`, `seaborn`, `openpyxl` (for Excel export)
+- `gymnasium`, `stable-baselines3`, `ortools`, `pandas`, `numpy`, `matplotlib`, `seaborn`, `openpyxl` (for Excel export)
 - See `requirements.txt` for full details.
 
 ## Results
 
-| Metric | Current (scaled) | Previous baseline |
-|---|---|---|
-| Patients / day | **15 / 15** (full coverage) | 8 / 8 |
-| Teams | **4** | 3 |
-| In-window visits | **193 / 300 = 64.3%** | 77 / 160 = 48.1% |
-| Mean episode reward | **-4600.04** | -4647.14 |
+| Metric | RL (DQN) | OR-Tools VRP-TW | Prior (8 pts) |
+|---|---|---|---|
+| Patients / day | **15 / 15** | **15 / 15** | 8 / 8 |
+| Teams | **4** | **4** | 3 |
+| In-window visits | **193 / 300 = 64.3%** | **193 / 300 = 64.3%** | 77 / 160 = 48.1% |
+| Mean episode reward | **-4600.04** | n/a (routing obj.) | -4647.14 |
+| Mean solver runtime | n/a (trained policy) | **~15 s/day** | — |
 
-Evaluation uses 20 simulated days, seed 42. See notebook outputs and `docs/documento-tecnico-hhc-rl.md` for the full per-day table.
+Evaluation uses 20 simulated days, seed 42, same demand CSV. Day-level winners differ even when the 20-day aggregate ties. See `docs/documento-tecnico-hhc-rl.md` and `notebooks/data/ortools_baseline_metrics.json`.
+
+**Modeling caveat:** OR-Tools minimizes travel + soft lateness; RL maximizes a shaped reward (in-window bonuses and travel/late/wait/overtime penalties). In-window % for OR-Tools is measured by replaying routes with the RL timing rules.
 
 ## Future Work
 
 - Integrate real hospital data for advanced validation.
 - Develop a web platform and mobile app for team access.
 - Allow online retraining and scenario simulation for dispatchers.
-- Compare with optimization and heuristic baselines.
+- Align the RL reward more tightly with the OR-Tools operational objective.
 
 ## License
 
