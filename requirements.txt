@@ -8,3 +8,4 @@ torch
 scipy
 openpyxl
 xlsxwriter
+ortools>=9.10
