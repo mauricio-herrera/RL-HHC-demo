@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """End-to-end HHC RL pipeline: simulate → train DQN → evaluate → figures.
 
-Scaled demo: 15 patients/day × 4 teams × 20 days on real Santiago coordinates
-with road-network travel times (OSRM / OSM graph), not Euclidean distance.
+Scaled demo: 15 patients/day × 4 teams × 20 days. Single depot at Hospital
+Padre Hurtado (San Ramón) with OSRM road-network travel and multi-trip returns.
 """
 
 from __future__ import annotations
@@ -29,15 +29,25 @@ from stable_baselines3 import DQN
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.monitor import Monitor
 
-from geo_maps import plot_day_map, plot_solution_map, write_day_html, write_solution_html
+from geo_maps import (
+    compose_readme_maps,
+    plot_day_map,
+    plot_solution_map,
+    write_day_html,
+    write_solution_html,
+)
 from geo_routing import (
     CITY_AREA,
     CITY_NAME,
+    DEPOT_ID,
+    DEPOT_NAME,
+    MAX_VISITS_PER_TOUR,
     N_DIAS,
     N_PACIENTES,
     N_TEAMS,
     get_travel_store,
     normalize_latlon,
+    plan_patient_leg,
     prepare_scenario,
     simular_pacientes,
 )
@@ -54,10 +64,10 @@ np.random.seed(GLOBAL_SEED)
 TRAIN_TIMESTEPS = 320_000
 
 COLORS = {
-    "teams": ["#264653", "#2A9D8F", "#E9C46A", "#F4A261"],
-    "in_window": "#2A9D8F",
-    "out_window": "#E76F51",
-    "accent": "#264653",
+    "teams": ["#0057FF", "#E10098", "#00A651", "#FF6A00"],
+    "in_window": "#00B050",
+    "out_window": "#FF1744",
+    "accent": "#111827",
 }
 
 # Filled by main() / notebook after prepare_scenario(); placeholders keep imports cheap.
@@ -65,8 +75,8 @@ teams_info = pd.DataFrame(
     {
         "team_id": [f"E{i+1}" for i in range(N_TEAMS)],
         "team_type": ["A", "B", "A", "B"],
-        "base_lat": [-33.42, -33.44, -33.44, -33.44],
-        "base_lon": [-70.65, -70.62, -70.68, -70.64],
+        "base_lat": [-33.5528, -33.5528, -33.5528, -33.5528],
+        "base_lon": [-70.6355, -70.6355, -70.6355, -70.6355],
     }
 )
 
@@ -97,8 +107,8 @@ class RealisticHomeCareEnv(gym.Env):
         self.travel_store = travel_store or get_travel_store()
         self.day = int(self.df.iloc[0]["day"]) if len(self.df) else 1
 
-        low_eq = [0.0, 0.0, 0.0, 0.0] * self.n_teams
-        high_eq = [10.0, 10.0, float(self.WORKING_DAY_END + 200), 1.0] * self.n_teams
+        low_eq = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] * self.n_teams
+        high_eq = [10.0, 10.0, float(self.WORKING_DAY_END + 200), 1.0, 1.0, 1.0] * self.n_teams
         low_pat = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] * self.n_patients
         high_pat = [10.0, 10.0, 1.0, float(24 * 60), float(24 * 60), 60.0, 1.0] * self.n_patients
         self.observation_space = spaces.Box(
@@ -118,9 +128,12 @@ class RealisticHomeCareEnv(gym.Env):
         self.equipos_status = {
             tid: {
                 "pos": self.equipos_bases[tid].copy(),
-                "loc_id": f"BASE:{tid}",
+                "loc_id": DEPOT_ID,
                 "time": 8 * 60,
                 "visits": [],
+                "visits_this_tour": 0,
+                "tour_index": 1,
+                "left_depot": False,
             }
             for tid in sorted_team_ids
         }
@@ -145,6 +158,7 @@ class RealisticHomeCareEnv(gym.Env):
         self.total_reward = 0.0
         self.invalid_action_count = 0
         self.current_day_itinerary = []
+        self.return_events = []
         return self._get_obs(), {}
 
     def _get_obs(self):
@@ -154,6 +168,10 @@ class RealisticHomeCareEnv(gym.Env):
             equipos_flat.extend([lat_n, lon_n])
             equipos_flat.append(self.equipos_status[tid]["time"])
             equipos_flat.append(self._type_to_float.get(self.team_types[tid], 0.0))
+            equipos_flat.append(1.0 if self.equipos_status[tid]["loc_id"] == DEPOT_ID else 0.0)
+            equipos_flat.append(
+                min(1.0, float(self.equipos_status[tid]["visits_this_tour"]) / float(MAX_VISITS_PER_TOUR))
+            )
         patients_flat = []
         for pat in self.patients_status:
             lat_n, lon_n = normalize_latlon(*pat["pos"].tolist())
@@ -168,11 +186,24 @@ class RealisticHomeCareEnv(gym.Env):
     def travel_minutes(self, origin_id, dest_id) -> int:
         return int(self.travel_store.minutes(self.day, origin_id, dest_id))
 
-    def _estimate_arrival(self, team_id, patient_idx):
+    def _plan_leg(self, team_id, patient_idx):
         team = self.equipos_status[team_id]
         pat = self.patients_status[patient_idx]
-        travel_time = self.travel_minutes(team["loc_id"], pat["loc_id"])
-        arrival = team["time"] + travel_time
+        return plan_patient_leg(
+            self.travel_minutes,
+            team["loc_id"],
+            pat["loc_id"],
+            team["time"],
+            pat["window_start"],
+            team["visits_this_tour"],
+            depot_id=DEPOT_ID,
+        )
+
+    def _estimate_arrival(self, team_id, patient_idx):
+        pat = self.patients_status[patient_idx]
+        plan = self._plan_leg(team_id, patient_idx)
+        travel_time = int(plan["travel_min"])
+        arrival = int(plan["arrival_before_wait"])
         if arrival < pat["window_start"]:
             arrival = pat["window_start"]
         return arrival, travel_time
@@ -231,8 +262,26 @@ class RealisticHomeCareEnv(gym.Env):
         self.invalid_action_count = self.invalid_action_count + 1 if is_invalid_action else 0
 
         if not is_invalid_action:
-            travel_time = self.travel_minutes(team_current_loc, patient_loc)
-            arrival_time_at_patient = team_current_time + travel_time
+            plan = self._plan_leg(team_id, patient_idx)
+            travel_time = int(plan["travel_min"])
+            arrival_time_at_patient = int(plan["arrival_before_wait"])
+            return_event = plan["return_event"]
+            return_before = ""
+            if return_event is not None:
+                return_before = str(return_event["reason"])
+                self.equipos_status[team_id]["loc_id"] = DEPOT_ID
+                self.equipos_status[team_id]["pos"] = self.equipos_bases[team_id].copy()
+                self.equipos_status[team_id]["visits_this_tour"] = 0
+                self.equipos_status[team_id]["tour_index"] += 1
+                event = {
+                    "day": int(self.df.iloc[patient_idx]["day"]),
+                    "team_id": team_id,
+                    "kind": "mid_day",
+                    "reason": return_before,
+                    "before_patient": patient_info["patient_id"],
+                    **return_event,
+                }
+                self.return_events.append(event)
 
             late_penalty = 0.0
             wait_time_penalty = 0.0
@@ -252,6 +301,10 @@ class RealisticHomeCareEnv(gym.Env):
             self.equipos_status[team_id]["pos"] = patient_pos.copy()
             self.equipos_status[team_id]["loc_id"] = patient_loc
             self.equipos_status[team_id]["time"] = visit_end_time
+            self.equipos_status[team_id]["visits_this_tour"] = int(
+                self.equipos_status[team_id]["visits_this_tour"]
+            ) + 1
+            self.equipos_status[team_id]["left_depot"] = True
             self.patients_status[patient_idx]["attended"] = 1
             self.patients_status[patient_idx]["actual_arrival_time"] = arrival_time_at_patient
 
@@ -274,6 +327,9 @@ class RealisticHomeCareEnv(gym.Env):
                     "window_start": patient_w_start,
                     "window_end": patient_w_end,
                     "is_in_window": in_window,
+                    "return_before": return_before,
+                    "tour_index": int(self.equipos_status[team_id]["tour_index"]),
+                    "visits_this_tour": int(self.equipos_status[team_id]["visits_this_tour"]),
                 }
             )
 
@@ -306,16 +362,36 @@ class RealisticHomeCareEnv(gym.Env):
             for tid in sorted(self.equipos_bases.keys()):
                 team_final_loc = self.equipos_status[tid]["loc_id"]
                 team_final_time = self.equipos_status[tid]["time"]
-                return_travel_time = self.travel_minutes(team_final_loc, f"BASE:{tid}")
-                arrival_at_base = team_final_time + return_travel_time
-                if arrival_at_base > self.WORKING_DAY_END:
-                    final_overtime_penalty += (arrival_at_base - self.WORKING_DAY_END) * 2.0
+                if team_final_loc != DEPOT_ID and self.equipos_status[tid]["left_depot"]:
+                    return_travel_time = self.travel_minutes(team_final_loc, DEPOT_ID)
+                    arrival_at_base = team_final_time + return_travel_time
+                    self.return_events.append(
+                        {
+                            "day": self.day,
+                            "team_id": tid,
+                            "kind": "end_of_day",
+                            "reason": "end_of_day",
+                            "before_patient": "",
+                            "depart_time": int(team_final_time),
+                            "arrival_depot": int(arrival_at_base),
+                            "leave_depot": int(arrival_at_base),
+                            "travel_to_depot": int(return_travel_time),
+                            "reload_minutes": 0,
+                            "travel_depot_to_patient": 0,
+                        }
+                    )
+                    self.equipos_status[tid]["loc_id"] = DEPOT_ID
+                    self.equipos_status[tid]["pos"] = self.equipos_bases[tid].copy()
+                    self.equipos_status[tid]["time"] = arrival_at_base
+                    if arrival_at_base > self.WORKING_DAY_END:
+                        final_overtime_penalty += (arrival_at_base - self.WORKING_DAY_END) * 2.0
             reward -= final_overtime_penalty
             self.total_reward -= final_overtime_penalty
 
         info = {
             "total_reward": self.total_reward,
             "current_itinerary": self.current_day_itinerary,
+            "return_events": self.return_events,
             "action_mask": self.valid_action_mask(),
         }
         return self._get_obs(), float(reward), done, truncated, info
@@ -492,6 +568,7 @@ def select_masked_action(model, obs, base_env, prefer_in_window=True, blend_edd=
 def evaluar_modelo(model, data_all, team_dict, team_type_dict, n_teams, n_pacientes, n_dias):
     estadistica = []
     itinerarios_completos = []
+    retornos_completos = []
     for test_day in range(1, n_dias + 1):
         df_day = data_all[data_all["day"] == test_day].copy().reset_index(drop=True)
         env_eval = RealisticHomeCareEnv(
@@ -521,7 +598,10 @@ def evaluar_modelo(model, data_all, team_dict, team_type_dict, n_teams, n_pacien
                 day_visits_info.append(last_visit)
 
         itinerarios_completos.extend(day_visits_info)
+        day_returns = [dict(ev) for ev in env_eval.return_events]
+        retornos_completos.extend(day_returns)
         ok_visits = sum(1 for v in day_visits_info if v["is_in_window"])
+        mid_day = [ev for ev in day_returns if ev.get("kind") == "mid_day"]
         estadistica.append(
             {
                 "dia": test_day,
@@ -530,9 +610,14 @@ def evaluar_modelo(model, data_all, team_dict, team_type_dict, n_teams, n_pacien
                 "total_visitas_realizadas": len(day_visits_info),
                 "pacientes_atendidos_final": sum(p["attended"] == 1 for p in env_eval.patients_status),
                 "total_pacientes_dia": env_eval.n_patients,
+                "retornos_midday": len(mid_day),
+                "retornos_reload": sum(1 for ev in mid_day if ev.get("reason") == "reload"),
+                "retornos_idle": sum(1 for ev in mid_day if ev.get("reason") == "idle"),
+                "retornos_fin_jornada": sum(1 for ev in day_returns if ev.get("kind") == "end_of_day"),
+                "equipos_con_retorno_midday": len({ev["team_id"] for ev in mid_day}),
             }
         )
-    return pd.DataFrame(estadistica), pd.DataFrame(itinerarios_completos)
+    return pd.DataFrame(estadistica), pd.DataFrame(itinerarios_completos), pd.DataFrame(retornos_completos)
 
 
 def minutes_to_hhmm(m):
@@ -574,7 +659,8 @@ def main():
 
     print(
         f"Scale: {N_PACIENTES} patients/day × {N_TEAMS} teams × {N_DIAS} days "
-        f"(total demand={len(data_all)}) · {CITY_NAME} · routing={routing_meta.get('backend')}"
+        f"(total demand={len(data_all)}) · {DEPOT_NAME} · {CITY_NAME} · "
+        f"routing={routing_meta.get('backend')}"
     )
 
     plot_day_map(
@@ -665,7 +751,7 @@ def main():
     fig.savefig(FIG_DIR / "curva_aprendizaje.png", dpi=140, bbox_inches="tight")
     plt.close(fig)
 
-    df_stats, df_it_full = evaluar_modelo(
+    df_stats, df_it_full, df_returns = evaluar_modelo(
         model, data_all, team_dict, team_type_dict, N_TEAMS, N_PACIENTES, N_DIAS
     )
     print("\n--- Resumen de Cumplimiento por Día ---")
@@ -678,6 +764,13 @@ def main():
     print(f"\nVentana: {total_ok} / {total_vis} = {pct:.1f}%")
     print(f"Recompensa promedio: {avg_reward:.2f}")
     print(f"Cobertura media: {df_stats['pacientes_atendidos_final'].mean():.1f}/{N_PACIENTES}")
+    mid_returns = int(df_stats["retornos_midday"].sum()) if "retornos_midday" in df_stats else 0
+    end_returns = int(df_stats["retornos_fin_jornada"].sum()) if "retornos_fin_jornada" in df_stats else 0
+    print(
+        f"Retornos al hospital: mid-day={mid_returns} "
+        f"(reload={int(df_stats['retornos_reload'].sum())}, idle={int(df_stats['retornos_idle'].sum())}) "
+        f"· fin de jornada={end_returns}"
+    )
 
     # Performance panel
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), gridspec_kw={"width_ratios": [2.2, 1]})
@@ -744,6 +837,13 @@ def main():
             demo, demo_df, teams_info, 1, FIG_DIR / "mapa_solucion_dia1.html", title_prefix="RL"
         )
         df_it_sorted.to_excel(DATA_DIR / "itinerario_rl_hhc.xlsx", index=False)
+        compose_readme_maps(
+            FIG_DIR / "mapa_dia1.png",
+            FIG_DIR / "mapa_solucion_dia1.png",
+            FIG_DIR / "mapas_padre_hurtado_dia1.png",
+        )
+        if not df_returns.empty:
+            df_returns.to_csv(DATA_DIR / "retornos_rl_hhc.csv", index=False)
 
     metrics = {
         "n_pacientes": N_PACIENTES,
@@ -760,10 +860,19 @@ def main():
         "baseline_n_pacientes": 8,
         "city": CITY_NAME,
         "area": CITY_AREA,
+        "depot": DEPOT_NAME,
         "routing_backend": routing_meta.get("backend"),
         "travel_model": "OSM drive-network minutes (OSRM or local OSMnx graph)",
+        "multi_trip": routing_meta.get("multi_trip"),
+        "retornos_midday": int(df_stats["retornos_midday"].sum()) if not df_stats.empty else 0,
+        "retornos_reload": int(df_stats["retornos_reload"].sum()) if not df_stats.empty else 0,
+        "retornos_idle": int(df_stats["retornos_idle"].sum()) if not df_stats.empty else 0,
+        "retornos_fin_jornada": int(df_stats["retornos_fin_jornada"].sum()) if not df_stats.empty else 0,
+        "team_days_con_retorno_midday": int(df_stats["equipos_con_retorno_midday"].sum()) if not df_stats.empty else 0,
         "prior_synthetic_ventana_pct": 64.3,
         "prior_synthetic_avg_reward": -4600.04,
+        "prior_multidepot_ventana_pct": 99.0,
+        "prior_multidepot_avg_reward": 3577.69,
         "df_stats": df_stats.to_dict(orient="records"),
     }
     (DATA_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))

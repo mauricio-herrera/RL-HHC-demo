@@ -1,11 +1,12 @@
 {
+  "scenario_id": "padre-hurtado-san-ramon-multitrip-v1",
   "city": "Santiago de Chile",
-  "area": "Santiago Centro y comunas aledañas (Santiago, Providencia, Independencia, Recoleta, Ñuñoa, Estación Central)",
+  "area": "San Ramón y comunas aledañas (San Ramón, La Granja, La Pintana norte, La Cisterna, San Joaquín sur, El Bosque oriente)",
   "bbox": {
-    "south": -33.475,
-    "north": -33.405,
-    "west": -70.695,
-    "east": -70.59
+    "south": -33.585,
+    "north": -33.508,
+    "west": -70.678,
+    "east": -70.592
   },
   "backend": "osrm",
   "osrm_url": "https://router.project-osrm.org",
@@ -17,184 +18,230 @@
   "n_patients_per_day": 15,
   "n_teams": 4,
   "seed": 42,
+  "single_depot": true,
+  "depot": {
+    "id": "BASE:HPH",
+    "name": "Hospital Padre Hurtado",
+    "address": "Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+    "sector": "sector Paradero 28 de Santa Rosa",
+    "geocode": {
+      "query": "Hospital Padre Hurtado, Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "lat": -33.5526685,
+      "lon": -70.6351376,
+      "display_name": "Hospital Padre Hurtado, 2150, Esperanza, Villa Casablanca, San Ramón, Santiago, Provincia de Santiago, Región Metropolitana de Santiago, 8320000, Chile",
+      "source": "nominatim",
+      "osm_type": "way",
+      "osm_id": 193760181
+    },
+    "snapped_lat": -33.552771,
+    "snapped_lon": -70.635543,
+    "snap_m": 39.3
+  },
+  "multi_trip": {
+    "max_visits_per_tour": 3,
+    "reload_minutes": 12,
+    "idle_return_wait_min": 40,
+    "idle_return_slack_min": 8,
+    "when_return_happens": [
+      "reload: after 3 visits on the current tour, before the next patient",
+      "idle: if waiting for the next window would be >= 40 min and the hospital detour stays within 8 min of the direct arrival",
+      "end_of_day: every team that left the hospital returns after its last visit"
+    ]
+  },
   "hospital_bases": [
     {
       "team_id": "E1",
       "team_type": "A",
-      "base_name": "Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre",
-      "base_address": "Santos Dumont 999, Independencia, Santiago, Chile",
-      "base_lat": -33.4202198,
-      "base_lon": -70.6520549,
-      "geocode_query": "Hospital Clínico de la Universidad de Chile Dr. Jose Joaquín Aguirre"
+      "base_name": "Hospital Padre Hurtado",
+      "base_address": "Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "base_sector": "sector Paradero 28 de Santa Rosa",
+      "depot_id": "BASE:HPH",
+      "base_lat": -33.552771,
+      "base_lon": -70.635543,
+      "geocode_query": "Hospital Padre Hurtado, Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "geocode_lat": -33.5526685,
+      "geocode_lon": -70.6351376
     },
     {
       "team_id": "E2",
       "team_type": "B",
-      "base_name": "Hospital del Salvador",
-      "base_address": "Av. Salvador 364, Providencia, Santiago, Chile",
-      "base_lat": -33.4373743,
-      "base_lon": -70.6240377,
-      "geocode_query": "Hospital del Salvador, Providencia, Santiago, Chile"
+      "base_name": "Hospital Padre Hurtado",
+      "base_address": "Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "base_sector": "sector Paradero 28 de Santa Rosa",
+      "depot_id": "BASE:HPH",
+      "base_lat": -33.552771,
+      "base_lon": -70.635543,
+      "geocode_query": "Hospital Padre Hurtado, Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "geocode_lat": -33.5526685,
+      "geocode_lon": -70.6351376
     },
     {
       "team_id": "E3",
       "team_type": "A",
-      "base_name": "Hospital San Juan de Dios",
-      "base_address": "Huérfanos 3255, Santiago, Chile",
-      "base_lat": -33.4430928,
-      "base_lon": -70.6790568,
-      "geocode_query": "Hospital San Juan de Dios, Santiago, Chile"
+      "base_name": "Hospital Padre Hurtado",
+      "base_address": "Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "base_sector": "sector Paradero 28 de Santa Rosa",
+      "depot_id": "BASE:HPH",
+      "base_lat": -33.552771,
+      "base_lon": -70.635543,
+      "geocode_query": "Hospital Padre Hurtado, Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "geocode_lat": -33.5526685,
+      "geocode_lon": -70.6351376
     },
     {
       "team_id": "E4",
       "team_type": "B",
-      "base_name": "Hospital Clínico Universidad Católica",
-      "base_address": "Marcoleta 367, Santiago, Chile",
-      "base_lat": -33.4420485,
-      "base_lon": -70.6404041,
-      "geocode_query": "Hospital Clínico Universidad Católica, Marcoleta 367, Santiago"
+      "base_name": "Hospital Padre Hurtado",
+      "base_address": "Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "base_sector": "sector Paradero 28 de Santa Rosa",
+      "depot_id": "BASE:HPH",
+      "base_lat": -33.552771,
+      "base_lon": -70.635543,
+      "geocode_query": "Hospital Padre Hurtado, Esperanza 2150, San Ramón, Región Metropolitana, Chile",
+      "geocode_lat": -33.5526685,
+      "geocode_lon": -70.6351376
     }
   ],
   "day_summaries": [
     {
       "day": 1,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.523391812865498,
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.358333333333333,
       "median_offdiag_min": 9.0,
-      "max_offdiag_min": 22
+      "max_offdiag_min": 18
     },
     {
       "day": 2,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.239766081871345,
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.020833333333334,
       "median_offdiag_min": 9.0,
-      "max_offdiag_min": 18
+      "max_offdiag_min": 19
     },
     {
       "day": 3,
-      "n_nodes": 19,
-      "mean_offdiag_min": 11.304093567251462,
-      "median_offdiag_min": 12.0,
-      "max_offdiag_min": 22
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.6,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 17
     },
     {
       "day": 4,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.923976608187134,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 20
+      "n_nodes": 16,
+      "mean_offdiag_min": 7.870833333333334,
+      "median_offdiag_min": 8.0,
+      "max_offdiag_min": 16
     },
     {
       "day": 5,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.543859649122806,
-      "median_offdiag_min": 9.0,
-      "max_offdiag_min": 20
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.566666666666666,
+      "median_offdiag_min": 8.0,
+      "max_offdiag_min": 17
     },
     {
       "day": 6,
-      "n_nodes": 19,
-      "mean_offdiag_min": 10.423976608187134,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 22
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.295833333333333,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 16
     },
     {
       "day": 7,
-      "n_nodes": 19,
-      "mean_offdiag_min": 10.941520467836257,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 23
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.283333333333333,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 21
     },
     {
       "day": 8,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.982456140350877,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 21
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.091666666666667,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 18
     },
     {
       "day": 9,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.657894736842104,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 19
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.225,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 18
     },
     {
       "day": 10,
-      "n_nodes": 19,
-      "mean_offdiag_min": 10.362573099415204,
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.8875,
       "median_offdiag_min": 10.0,
-      "max_offdiag_min": 21
+      "max_offdiag_min": 20
     },
     {
       "day": 11,
-      "n_nodes": 19,
-      "mean_offdiag_min": 8.804093567251462,
-      "median_offdiag_min": 9.0,
-      "max_offdiag_min": 21
+      "n_nodes": 16,
+      "mean_offdiag_min": 7.45,
+      "median_offdiag_min": 7.0,
+      "max_offdiag_min": 16
     },
     {
       "day": 12,
-      "n_nodes": 19,
-      "mean_offdiag_min": 11.865497076023392,
-      "median_offdiag_min": 12.0,
-      "max_offdiag_min": 23
+      "n_nodes": 16,
+      "mean_offdiag_min": 10.0875,
+      "median_offdiag_min": 10.0,
+      "max_offdiag_min": 17
     },
     {
       "day": 13,
-      "n_nodes": 19,
-      "mean_offdiag_min": 10.68421052631579,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 27
-    },
-    {
-      "day": 14,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.298245614035087,
-      "median_offdiag_min": 9.0,
-      "max_offdiag_min": 18
-    },
-    {
-      "day": 15,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.926900584795321,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 18
-    },
-    {
-      "day": 16,
-      "n_nodes": 19,
-      "mean_offdiag_min": 10.894736842105264,
-      "median_offdiag_min": 11.0,
-      "max_offdiag_min": 26
-    },
-    {
-      "day": 17,
-      "n_nodes": 19,
-      "mean_offdiag_min": 10.719298245614034,
-      "median_offdiag_min": 10.0,
-      "max_offdiag_min": 26
-    },
-    {
-      "day": 18,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.257309941520468,
-      "median_offdiag_min": 9.0,
-      "max_offdiag_min": 24
-    },
-    {
-      "day": 19,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.74561403508772,
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.7625,
       "median_offdiag_min": 9.0,
       "max_offdiag_min": 19
     },
     {
-      "day": 20,
-      "n_nodes": 19,
-      "mean_offdiag_min": 9.099415204678362,
+      "day": 14,
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.804166666666667,
       "median_offdiag_min": 9.0,
-      "max_offdiag_min": 21
+      "max_offdiag_min": 17
+    },
+    {
+      "day": 15,
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.7,
+      "median_offdiag_min": 9.5,
+      "max_offdiag_min": 20
+    },
+    {
+      "day": 16,
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.425,
+      "median_offdiag_min": 8.5,
+      "max_offdiag_min": 17
+    },
+    {
+      "day": 17,
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.6375,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 18
+    },
+    {
+      "day": 18,
+      "n_nodes": 16,
+      "mean_offdiag_min": 7.420833333333333,
+      "median_offdiag_min": 8.0,
+      "max_offdiag_min": 16
+    },
+    {
+      "day": 19,
+      "n_nodes": 16,
+      "mean_offdiag_min": 8.6875,
+      "median_offdiag_min": 8.0,
+      "max_offdiag_min": 17
+    },
+    {
+      "day": 20,
+      "n_nodes": 16,
+      "mean_offdiag_min": 9.0125,
+      "median_offdiag_min": 9.0,
+      "max_offdiag_min": 18
     }
   ],
   "note": "Travel times/distances come from the road network, not Euclidean distance. If backend=osmnx, the public OSRM API was unavailable and a local OSM graph was used."

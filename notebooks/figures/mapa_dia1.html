@@ -16,7 +16,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_f7f45d19f41c4adc2c5291d43351cc82 {
+                #map_15761ad8c54c2328561bda2385698e9f {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -257,30 +257,21 @@
     
             
         
-    
-            
-        
-    
-            
-        
-    
-            
-        
 </head>
 <body>
     
-    <div style="position:fixed;top:12px;left:50px;z-index:9999;background:white;padding:8px 12px;border:1px solid #ccc;font-family:sans-serif;font-size:13px;">HHC Santiago de Chile — mapa operativo día 1</div>
+    <div style="position:fixed;top:12px;left:50px;z-index:9999;background:white;padding:8px 12px;border:1px solid #111;font-family:sans-serif;font-size:13px;">HHC Hospital Padre Hurtado — mapa operativo día 1</div>
     
-            <div class="folium-map" id="map_f7f45d19f41c4adc2c5291d43351cc82" ></div>
+            <div class="folium-map" id="map_15761ad8c54c2328561bda2385698e9f" ></div>
         
 </body>
 <script>
     
     
-            var map_f7f45d19f41c4adc2c5291d43351cc82 = L.map(
-                "map_f7f45d19f41c4adc2c5291d43351cc82",
+            var map_15761ad8c54c2328561bda2385698e9f = L.map(
+                "map_15761ad8c54c2328561bda2385698e9f",
                 {
-                    center: [-33.44, -70.6425],
+                    center: [-33.5465, -70.63499999999999],
                     crs: L.CRS.EPSG3857,
                     ...{
   "zoom": 13,
@@ -295,7 +286,7 @@
 
         
     
-            var tile_layer_89641350ef48f182610b7fd3f169402f = L.tileLayer(
+            var tile_layer_4c6fdf42e60dc538488e5902186e1d16 = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
@@ -312,25 +303,25 @@
             );
         
     
-            tile_layer_89641350ef48f182610b7fd3f169402f.addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            tile_layer_4c6fdf42e60dc538488e5902186e1d16.addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            map_f7f45d19f41c4adc2c5291d43351cc82.fitBounds(
-                [[-33.475, -70.695], [-33.405, -70.59]],
+            map_15761ad8c54c2328561bda2385698e9f.fitBounds(
+                [[-33.585, -70.678], [-33.508, -70.592]],
                 {}
             );
         
     
-            var marker_d2793c82ea102cd53b7d89948f137d1c = L.marker(
-                [-33.421105, -70.6522],
+            var marker_ad3d78c19a834032e991437fdc3732d5 = L.marker(
+                [-33.552771, -70.635543],
                 {
 }
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            var icon_2aa12c30551fed6b43d0f2526b780e0e = L.AwesomeMarkers.icon(
+            var icon_5943b4d5ecd0259fbbeafe0f339b3ad1 = L.AwesomeMarkers.icon(
                 {
-  "markerColor": "darkblue",
+  "markerColor": "purple",
   "iconColor": "white",
   "icon": "plus-sign",
   "prefix": "glyphicon",
@@ -339,26 +330,26 @@
             );
         
     
-        var popup_908508691fc71731d49e33f26769149d = L.popup({
+        var popup_f35eb0807222580eb15e9d581dfd3e42 = L.popup({
   "maxWidth": "100%",
 });
 
         
             
-                var html_11dbd57b292fb2b18c903c5969613385 = $(`<div id="html_11dbd57b292fb2b18c903c5969613385" style="width: 100.0%; height: 100.0%;">E1 tipo A<br>Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre</div>`)[0];
-                popup_908508691fc71731d49e33f26769149d.setContent(html_11dbd57b292fb2b18c903c5969613385);
+                var html_5974e0b3f20251206d08a8eac5ff4697 = $(`<div id="html_5974e0b3f20251206d08a8eac5ff4697" style="width: 100.0%; height: 100.0%;">Hospital Padre Hurtado<br>Esperanza 2150, San Ramón<br>E1–E4 parten y regresan aquí</div>`)[0];
+                popup_f35eb0807222580eb15e9d581dfd3e42.setContent(html_5974e0b3f20251206d08a8eac5ff4697);
             
         
 
-        marker_d2793c82ea102cd53b7d89948f137d1c.bindPopup(popup_908508691fc71731d49e33f26769149d)
+        marker_ad3d78c19a834032e991437fdc3732d5.bindPopup(popup_f35eb0807222580eb15e9d581dfd3e42)
         ;
 
         
     
     
-            marker_d2793c82ea102cd53b7d89948f137d1c.bindTooltip(
+            marker_ad3d78c19a834032e991437fdc3732d5.bindTooltip(
                 `<div>
-                     E1 · Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre
+                     Hospital Padre Hurtado · depósito único
                  </div>`,
                 {
   "sticky": true,
@@ -367,7 +358,7 @@
         
     
                 {
-                    const element = marker_d2793c82ea102cd53b7d89948f137d1c.getElement();
+                    const element = marker_ad3d78c19a834032e991437fdc3732d5.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -375,187 +366,16 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_d2793c82ea102cd53b7d89948f137d1c.setIcon(icon_2aa12c30551fed6b43d0f2526b780e0e);
+                marker_ad3d78c19a834032e991437fdc3732d5.setIcon(icon_5943b4d5ecd0259fbbeafe0f339b3ad1);
             
     
-            var marker_e4e58af93231e81a56f7c288dc229f75 = L.marker(
-                [-33.437697, -70.623908],
-                {
-}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_b5be5f35eab15fa77e707468de0301cb = L.circleMarker(
+                [-33.523772, -70.634602],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            var icon_88b8ae1a159b715606d265ee72a74f57 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "darkblue",
-  "iconColor": "white",
-  "icon": "plus-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_9653d7852481f175d08f57fe4ced1777 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_49cdf8eda248b0ace22ae24a2e11d8c8 = $(`<div id="html_49cdf8eda248b0ace22ae24a2e11d8c8" style="width: 100.0%; height: 100.0%;">E2 tipo B<br>Hospital del Salvador</div>`)[0];
-                popup_9653d7852481f175d08f57fe4ced1777.setContent(html_49cdf8eda248b0ace22ae24a2e11d8c8);
-            
-        
-
-        marker_e4e58af93231e81a56f7c288dc229f75.bindPopup(popup_9653d7852481f175d08f57fe4ced1777)
-        ;
-
-        
-    
-    
-            marker_e4e58af93231e81a56f7c288dc229f75.bindTooltip(
-                `<div>
-                     E2 · Hospital del Salvador
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                {
-                    const element = marker_e4e58af93231e81a56f7c288dc229f75.getElement();
-                    if (element) {
-                        element.style.width = "";
-                        element.style.height = "";
-                        element.style.marginLeft = "";
-                        element.style.marginTop = "";
-                    }
-                }
-                marker_e4e58af93231e81a56f7c288dc229f75.setIcon(icon_88b8ae1a159b715606d265ee72a74f57);
-            
-    
-            var marker_c3d706a652bd83ffe42ff9b1d46191b6 = L.marker(
-                [-33.443079, -70.678715],
-                {
-}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
-        
-    
-            var icon_25d9d2ddc1f71253479866c23dd9f46a = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "darkblue",
-  "iconColor": "white",
-  "icon": "plus-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_4322144b7961c816fbce08e4d5c91486 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_ae5ea43ac0d33b6d7ca5ddd4cdf49158 = $(`<div id="html_ae5ea43ac0d33b6d7ca5ddd4cdf49158" style="width: 100.0%; height: 100.0%;">E3 tipo A<br>Hospital San Juan de Dios</div>`)[0];
-                popup_4322144b7961c816fbce08e4d5c91486.setContent(html_ae5ea43ac0d33b6d7ca5ddd4cdf49158);
-            
-        
-
-        marker_c3d706a652bd83ffe42ff9b1d46191b6.bindPopup(popup_4322144b7961c816fbce08e4d5c91486)
-        ;
-
-        
-    
-    
-            marker_c3d706a652bd83ffe42ff9b1d46191b6.bindTooltip(
-                `<div>
-                     E3 · Hospital San Juan de Dios
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                {
-                    const element = marker_c3d706a652bd83ffe42ff9b1d46191b6.getElement();
-                    if (element) {
-                        element.style.width = "";
-                        element.style.height = "";
-                        element.style.marginLeft = "";
-                        element.style.marginTop = "";
-                    }
-                }
-                marker_c3d706a652bd83ffe42ff9b1d46191b6.setIcon(icon_25d9d2ddc1f71253479866c23dd9f46a);
-            
-    
-            var marker_077f4fa20e7b381d4b595b33a9f3bd9a = L.marker(
-                [-33.442356, -70.640224],
-                {
-}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
-        
-    
-            var icon_be43900b2c76f80bb7685042bcc3a056 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "darkblue",
-  "iconColor": "white",
-  "icon": "plus-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_ef0b613b8f7125c4540dd80871b00f38 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_56c8e0533d2259d9a5af842a4e2170ca = $(`<div id="html_56c8e0533d2259d9a5af842a4e2170ca" style="width: 100.0%; height: 100.0%;">E4 tipo B<br>Hospital Clínico Universidad Católica</div>`)[0];
-                popup_ef0b613b8f7125c4540dd80871b00f38.setContent(html_56c8e0533d2259d9a5af842a4e2170ca);
-            
-        
-
-        marker_077f4fa20e7b381d4b595b33a9f3bd9a.bindPopup(popup_ef0b613b8f7125c4540dd80871b00f38)
-        ;
-
-        
-    
-    
-            marker_077f4fa20e7b381d4b595b33a9f3bd9a.bindTooltip(
-                `<div>
-                     E4 · Hospital Clínico Universidad Católica
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                {
-                    const element = marker_077f4fa20e7b381d4b595b33a9f3bd9a.getElement();
-                    if (element) {
-                        element.style.width = "";
-                        element.style.height = "";
-                        element.style.marginLeft = "";
-                        element.style.marginTop = "";
-                    }
-                }
-                marker_077f4fa20e7b381d4b595b33a9f3bd9a.setIcon(icon_be43900b2c76f80bb7685042bcc3a056);
-            
-    
-            var circle_marker_3ded726a7803b853c9c692e059f30f9d = L.circleMarker(
-                [-33.419345, -70.641935],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
-        
-    
-            circle_marker_3ded726a7803b853c9c692e059f30f9d.bindTooltip(
+            circle_marker_b5be5f35eab15fa77e707468de0301cb.bindTooltip(
                 `<div>
                      P1_Day1 · 08:00-11:00 · tipo A
                  </div>`,
@@ -565,13 +385,13 @@
             );
         
     
-            var circle_marker_3328a89ffe6ce11ba50ba2f37eae588e = L.circleMarker(
-                [-33.44473, -70.692246],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_a5300800a478e31391af68509d2b6600 = L.circleMarker(
+                [-33.551909, -70.675832],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_3328a89ffe6ce11ba50ba2f37eae588e.bindTooltip(
+            circle_marker_a5300800a478e31391af68509d2b6600.bindTooltip(
                 `<div>
                      P2_Day1 · 09:00-12:00 · tipo A
                  </div>`,
@@ -581,13 +401,13 @@
             );
         
     
-            var circle_marker_ee8139b473f4b8844d00c80e7dab063a = L.circleMarker(
-                [-33.45749, -70.68638],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_9ef7a56c0379b06ca0366d742e40144b = L.circleMarker(
+                [-33.565633, -70.670907],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_ee8139b473f4b8844d00c80e7dab063a.bindTooltip(
+            circle_marker_9ef7a56c0379b06ca0366d742e40144b.bindTooltip(
                 `<div>
                      P3_Day1 · 09:00-13:00 · tipo A
                  </div>`,
@@ -597,13 +417,13 @@
             );
         
     
-            var circle_marker_d6697830136d26fd533e6d799ba6a2b9 = L.circleMarker(
-                [-33.443046, -70.640754],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_1324e2b75ede7ff3a7a80d2adef68114 = L.circleMarker(
+                [-33.549821, -70.633568],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_d6697830136d26fd533e6d799ba6a2b9.bindTooltip(
+            circle_marker_1324e2b75ede7ff3a7a80d2adef68114.bindTooltip(
                 `<div>
                      P4_Day1 · 09:00-13:00 · tipo A
                  </div>`,
@@ -613,13 +433,13 @@
             );
         
     
-            var circle_marker_9c4fb5eb545e832b2d60f305cc844ee0 = L.circleMarker(
-                [-33.456058, -70.658853],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_094d41c0a66b45187585b1c7dd120b1a = L.circleMarker(
+                [-33.563583, -70.648394],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_9c4fb5eb545e832b2d60f305cc844ee0.bindTooltip(
+            circle_marker_094d41c0a66b45187585b1c7dd120b1a.bindTooltip(
                 `<div>
                      P5_Day1 · 10:00-14:00 · tipo A
                  </div>`,
@@ -629,13 +449,13 @@
             );
         
     
-            var circle_marker_8d79eb87ff4aef67d42ac26440939890 = L.circleMarker(
-                [-33.417865, -70.643616],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_5f35ad2ac9c40bef6acc4239c2ed4cb9 = L.circleMarker(
+                [-33.522195, -70.636175],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_8d79eb87ff4aef67d42ac26440939890.bindTooltip(
+            circle_marker_5f35ad2ac9c40bef6acc4239c2ed4cb9.bindTooltip(
                 `<div>
                      P6_Day1 · 10:00-14:00 · tipo A
                  </div>`,
@@ -645,13 +465,13 @@
             );
         
     
-            var circle_marker_f69d2bc197b53cbbf98d89e0b263e7b7 = L.circleMarker(
-                [-33.441208, -70.670524],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_2373b1610a8221b2267fd275fa74fc42 = L.circleMarker(
+                [-33.547816, -70.658044],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_f69d2bc197b53cbbf98d89e0b263e7b7.bindTooltip(
+            circle_marker_2373b1610a8221b2267fd275fa74fc42.bindTooltip(
                 `<div>
                      P7_Day1 · 11:00-15:00 · tipo A
                  </div>`,
@@ -661,13 +481,13 @@
             );
         
     
-            var circle_marker_35db83d2def45c9ece18e716be593ca0 = L.circleMarker(
-                [-33.460053, -70.652351],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_30632c10bcae441ec370c182ad2b3970 = L.circleMarker(
+                [-33.567341, -70.642966],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_35db83d2def45c9ece18e716be593ca0.bindTooltip(
+            circle_marker_30632c10bcae441ec370c182ad2b3970.bindTooltip(
                 `<div>
                      P8_Day1 · 11:00-15:00 · tipo A
                  </div>`,
@@ -677,13 +497,13 @@
             );
         
     
-            var circle_marker_c398f934edfbd2f59abb4b85509f8f00 = L.circleMarker(
-                [-33.438971, -70.619536],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_0b94105f84a750255b4f0f91c340de32 = L.circleMarker(
+                [-33.545575, -70.616309],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_c398f934edfbd2f59abb4b85509f8f00.bindTooltip(
+            circle_marker_0b94105f84a750255b4f0f91c340de32.bindTooltip(
                 `<div>
                      P9_Day1 · 11:00-15:00 · tipo B
                  </div>`,
@@ -693,13 +513,13 @@
             );
         
     
-            var circle_marker_e656e70f820cf7bf17a3378efbbdd1c8 = L.circleMarker(
-                [-33.471304, -70.594061],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_52d2b84ad57050ff7c5893b8e4b600e8 = L.circleMarker(
+                [-33.580801, -70.595298],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_e656e70f820cf7bf17a3378efbbdd1c8.bindTooltip(
+            circle_marker_52d2b84ad57050ff7c5893b8e4b600e8.bindTooltip(
                 `<div>
                      P10_Day1 · 12:00-15:00 · tipo B
                  </div>`,
@@ -709,13 +529,13 @@
             );
         
     
-            var circle_marker_eef85283c8a7ade41b174a8a522e4dde = L.circleMarker(
-                [-33.43848, -70.651075],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_eec125eb9c35ccc2c3f31f72d82b581c = L.circleMarker(
+                [-33.544544, -70.642061],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_eef85283c8a7ade41b174a8a522e4dde.bindTooltip(
+            circle_marker_eec125eb9c35ccc2c3f31f72d82b581c.bindTooltip(
                 `<div>
                      P11_Day1 · 12:00-15:00 · tipo B
                  </div>`,
@@ -725,13 +545,13 @@
             );
         
     
-            var circle_marker_e5a7d4202cd02f5f0acd34ca3c3f3500 = L.circleMarker(
-                [-33.467137, -70.679631],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_371bd70a970f8f650d72a182b00c57ab = L.circleMarker(
+                [-33.576237, -70.665663],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_e5a7d4202cd02f5f0acd34ca3c3f3500.bindTooltip(
+            circle_marker_371bd70a970f8f650d72a182b00c57ab.bindTooltip(
                 `<div>
                      P12_Day1 · 13:00-16:00 · tipo B
                  </div>`,
@@ -741,13 +561,13 @@
             );
         
     
-            var circle_marker_3479b29a8cf87770772ec9ce2554c698 = L.circleMarker(
-                [-33.412789, -70.604249],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_aa9f44869a942a3da71d477a500631ce = L.circleMarker(
+                [-33.516377, -70.604023],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_3479b29a8cf87770772ec9ce2554c698.bindTooltip(
+            circle_marker_aa9f44869a942a3da71d477a500631ce.bindTooltip(
                 `<div>
                      P13_Day1 · 13:00-17:00 · tipo A
                  </div>`,
@@ -757,13 +577,13 @@
             );
         
     
-            var circle_marker_c7031bc8e5aa6c2fc8f1648aa0f96a6d = L.circleMarker(
-                [-33.457785, -70.630721],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_5feddf3be5295afa13b2197ee7135676 = L.circleMarker(
+                [-33.565916, -70.625403],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_c7031bc8e5aa6c2fc8f1648aa0f96a6d.bindTooltip(
+            circle_marker_5feddf3be5295afa13b2197ee7135676.bindTooltip(
                 `<div>
                      P14_Day1 · 14:00-17:00 · tipo B
                  </div>`,
@@ -773,13 +593,13 @@
             );
         
     
-            var circle_marker_f5924bc7b6012dddca9c1018598cfc9a = L.circleMarker(
-                [-33.420859, -70.687026],
-                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+            var circle_marker_e29c6c15dabcb1b8cadde902178c370d = L.circleMarker(
+                [-33.525338, -70.67142],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF1744", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 2}
+            ).addTo(map_15761ad8c54c2328561bda2385698e9f);
         
     
-            circle_marker_f5924bc7b6012dddca9c1018598cfc9a.bindTooltip(
+            circle_marker_e29c6c15dabcb1b8cadde902178c370d.bindTooltip(
                 `<div>
                      P15_Day1 · 14:00-17:00 · tipo B
                  </div>`,
