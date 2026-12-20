@@ -2,23 +2,23 @@
 
 Setting
 -------
-Santiago Centro and surrounding comunas (Santiago, Providencia, Independencia,
-Recoleta, Ñuñoa, Estación Central), Región Metropolitana, Chile.
+Single depot: Hospital Padre Hurtado, Esperanza 2150, San Ramón,
+Región Metropolitana, Chile (sector Paradero 28 de Santa Rosa).
+All four teams start and return there.
 
-Team bases are four real public/university hospitals. Patients are sampled
-inside the catchment bounding box with seed 42 and snapped to the OSM drive
-network. Travel times and distances come from the road network (OSRM), not
-straight-line Euclidean distance.
+Patients are sampled in a catchment around San Ramón and nearby comunas
+(seed 42) and snapped to the OSM drive network. Travel times and distances
+come from the road network (OSRM), not straight-line Euclidean distance.
 
 Routing backends (in order)
 ---------------------------
 1. Cached matrices under ``notebooks/data/routing/`` (reproducible, no network).
 2. Public OSRM API ``https://router.project-osrm.org`` (driving profile).
-3. Local OSMnx + NetworkX drive graph ``notebooks/data/santiago_drive.graphml``
+3. Local OSMnx + NetworkX drive graph ``notebooks/data/san_ramon_drive.graphml``
    if the routing API is unavailable.
 
 Observation features keep a [0, 10] normalisation of lat/lon over the
-catchment so the DQN architecture is unchanged; the environment travel
+catchment so the DQN architecture stays small; the environment travel
 matrix uses road minutes.
 """
 
@@ -26,8 +26,10 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import time
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import requests
@@ -35,7 +37,7 @@ import requests
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 ROUTING_DIR = DATA_DIR / "routing"
-GRAPH_PATH = DATA_DIR / "santiago_drive.graphml"
+GRAPH_PATH = DATA_DIR / "san_ramon_drive.graphml"
 FIG_DIR = ROOT / "figures"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -46,74 +48,59 @@ GLOBAL_SEED = 42
 N_TEAMS = 4
 N_PACIENTES = 15
 N_DIAS = 20
+SCENARIO_ID = "padre-hurtado-san-ramon-multitrip-v1"
 
-# Catchment: Santiago Centro + nearby comunas.
 CITY_NAME = "Santiago de Chile"
 CITY_AREA = (
-    "Santiago Centro y comunas aledañas "
-    "(Santiago, Providencia, Independencia, Recoleta, Ñuñoa, Estación Central)"
+    "San Ramón y comunas aledañas "
+    "(San Ramón, La Granja, La Pintana norte, La Cisterna, San Joaquín sur, El Bosque oriente)"
 )
+# Catchment around Hospital Padre Hurtado / San Ramón.
 BBOX = {
-    "south": -33.475,
-    "north": -33.405,
-    "west": -70.695,
-    "east": -70.590,
+    "south": -33.585,
+    "north": -33.508,
+    "west": -70.678,
+    "east": -70.592,
 }
 MAP_CENTER = (
     (BBOX["south"] + BBOX["north"]) / 2.0,
     (BBOX["west"] + BBOX["east"]) / 2.0,
 )
 
+DEPOT_ID = "BASE:HPH"
+DEPOT_NAME = "Hospital Padre Hurtado"
+DEPOT_ADDRESS = "Esperanza 2150, San Ramón, Región Metropolitana, Chile"
+DEPOT_SECTOR = "sector Paradero 28 de Santa Rosa"
+DEPOT_GEOCODE_QUERY = (
+    "Hospital Padre Hurtado, Esperanza 2150, San Ramón, Región Metropolitana, Chile"
+)
+# Fallback if Nominatim is unreachable (Wikipedia / OSM hospital node).
+DEPOT_FALLBACK_LAT = -33.5526685
+DEPOT_FALLBACK_LON = -70.6351376
+
+# Multi-trip / reload policy shared by RL and OR-Tools.
+MAX_VISITS_PER_TOUR = 3
+RELOAD_MINUTES = 12
+IDLE_RETURN_WAIT_MIN = 40
+IDLE_RETURN_SLACK_MIN = 8
+
 OSRM_BASE = "https://router.project-osrm.org"
 OSRM_PROFILE = "driving"
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "RL-HHC-demo/1.0 (academic HHC routing demo)"
 HTTP_TIMEOUT = 45
 MAX_SNAP_M = 280.0
 
-# Nominatim / OSM coordinates for the four hospital depots (WGS84).
-HOSPITAL_BASES = [
-    {
-        "team_id": "E1",
-        "team_type": "A",
-        "base_name": "Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre",
-        "base_address": "Santos Dumont 999, Independencia, Santiago, Chile",
-        "base_lat": -33.4202198,
-        "base_lon": -70.6520549,
-        "geocode_query": "Hospital Clínico de la Universidad de Chile Dr. Jose Joaquín Aguirre",
-    },
-    {
-        "team_id": "E2",
-        "team_type": "B",
-        "base_name": "Hospital del Salvador",
-        "base_address": "Av. Salvador 364, Providencia, Santiago, Chile",
-        "base_lat": -33.4373743,
-        "base_lon": -70.6240377,
-        "geocode_query": "Hospital del Salvador, Providencia, Santiago, Chile",
-    },
-    {
-        "team_id": "E3",
-        "team_type": "A",
-        "base_name": "Hospital San Juan de Dios",
-        "base_address": "Huérfanos 3255, Santiago, Chile",
-        "base_lat": -33.4430928,
-        "base_lon": -70.6790568,
-        "geocode_query": "Hospital San Juan de Dios, Santiago, Chile",
-    },
-    {
-        "team_id": "E4",
-        "team_type": "B",
-        "base_name": "Hospital Clínico Universidad Católica",
-        "base_address": "Marcoleta 367, Santiago, Chile",
-        "base_lat": -33.4420485,
-        "base_lon": -70.6404041,
-        "geocode_query": "Hospital Clínico Universidad Católica, Marcoleta 367, Santiago",
-    },
+TEAM_SPECS = [
+    {"team_id": "E1", "team_type": "A"},
+    {"team_id": "E2", "team_type": "B"},
+    {"team_id": "E3", "team_type": "A"},
+    {"team_id": "E4", "team_type": "B"},
 ]
 
 _SESSION = requests.Session()
 _SESSION.headers.update({"User-Agent": USER_AGENT})
 _GRAPH = None
-_ROUTING_META: dict = {}
 
 
 def haversine_m(lat1, lon1, lat2, lon2) -> float:
@@ -136,6 +123,11 @@ def normalize_latlon(lat: float, lon: float) -> tuple[float, float]:
     return float(np.clip(lat_n, 0.0, 10.0)), float(np.clip(lon_n, 0.0, 10.0))
 
 
+def base_loc_id(team_id: str | None = None) -> str:
+    """All teams share the Hospital Padre Hurtado depot node."""
+    return DEPOT_ID
+
+
 def _http_get(url: str, params: dict | None = None, retries: int = 4):
     last_err = None
     delay = 1.0
@@ -155,10 +147,56 @@ def _http_get(url: str, params: dict | None = None, retries: int = 4):
     raise RuntimeError(f"HTTP GET failed for {url}: {last_err}")
 
 
+def geocode_depot() -> dict:
+    """Geocode Hospital Padre Hurtado with Nominatim; fall back to known OSM coords."""
+    result = {
+        "query": DEPOT_GEOCODE_QUERY,
+        "lat": DEPOT_FALLBACK_LAT,
+        "lon": DEPOT_FALLBACK_LON,
+        "display_name": f"{DEPOT_NAME}, {DEPOT_ADDRESS}",
+        "source": "fallback_osm_coords",
+    }
+    try:
+        time.sleep(1.0)  # Nominatim usage policy
+        data = _http_get(
+            NOMINATIM_URL,
+            params={
+                "q": DEPOT_GEOCODE_QUERY,
+                "format": "json",
+                "addressdetails": 1,
+                "limit": 3,
+            },
+            retries=3,
+        )
+        hospital = None
+        for item in data or []:
+            display = str(item.get("display_name", ""))
+            kind = str(item.get("type", ""))
+            if kind == "hospital" or "Hospital Padre Hurtado" in display:
+                hospital = item
+                break
+        if hospital is None and data:
+            hospital = data[0]
+        if hospital is not None:
+            result.update(
+                {
+                    "lat": float(hospital["lat"]),
+                    "lon": float(hospital["lon"]),
+                    "display_name": hospital.get("display_name", result["display_name"]),
+                    "source": "nominatim",
+                    "osm_type": hospital.get("osm_type"),
+                    "osm_id": hospital.get("osm_id"),
+                }
+            )
+    except Exception as exc:  # noqa: BLE001
+        result["geocode_error"] = str(exc)
+    return result
+
+
 def osrm_available() -> bool:
     try:
         data = _http_get(
-            f"{OSRM_BASE}/nearest/v1/{OSRM_PROFILE}/-70.6504,-33.4372",
+            f"{OSRM_BASE}/nearest/v1/{OSRM_PROFILE}/{DEPOT_FALLBACK_LON:.4f},{DEPOT_FALLBACK_LAT:.4f}",
             params={"number": 1},
             retries=2,
         )
@@ -215,7 +253,6 @@ def _load_graph():
         _GRAPH = ox.load_graphml(GRAPH_PATH)
         return _GRAPH
     north, south, east, west = BBOX["north"], BBOX["south"], BBOX["east"], BBOX["west"]
-    # osmnx 2: bbox = (left, bottom, right, top)
     G = ox.graph_from_bbox((west, south, east, north), network_type="drive")
     G = ox.add_edge_speeds(G)
     G = ox.add_edge_travel_times(G)
@@ -290,23 +327,100 @@ def choose_backend(prefer_cache: bool = True) -> str:
     return "osmnx"
 
 
-def build_teams_info(backend: str | None = None) -> pd.DataFrame:
+def plan_patient_leg(
+    travel_fn,
+    origin_id: str,
+    dest_id: str,
+    clock: int,
+    window_start: int,
+    visits_this_tour: int,
+    depot_id: str = DEPOT_ID,
+) -> dict:
+    """Plan travel to the next patient, inserting a hospital return when required.
+
+    A mid-day return happens when:
+      1. reload — the team already completed MAX_VISITS_PER_TOUR visits on this tour;
+      2. idle — waiting for the next window would take at least IDLE_RETURN_WAIT_MIN
+         minutes and the detour via the hospital does not worsen arrival beyond
+         IDLE_RETURN_SLACK_MIN.
+
+    End-of-day returns are handled separately after the last visit.
+    """
+    at_depot = origin_id == depot_id
+    direct_travel = int(travel_fn(origin_id, dest_id))
+    direct_arrival = int(clock) + direct_travel
+    wait_direct = max(0, int(window_start) - direct_arrival)
+
+    must_reload = (not at_depot) and int(visits_this_tour) >= MAX_VISITS_PER_TOUR
+    idle_candidate = (not at_depot) and wait_direct >= IDLE_RETURN_WAIT_MIN
+
+    return_event = None
+    travel_min = direct_travel
+    arrival = direct_arrival
+    origin_after = origin_id
+    visits_after_depart = int(visits_this_tour)
+
+    if must_reload or idle_candidate:
+        to_depot = int(travel_fn(origin_id, depot_id))
+        arrive_depot = int(clock) + to_depot
+        leave_depot = arrive_depot + RELOAD_MINUTES
+        from_depot = int(travel_fn(depot_id, dest_id))
+        via_arrival = leave_depot + from_depot
+        accept_idle = idle_candidate and (
+            via_arrival <= max(direct_arrival, int(window_start)) + IDLE_RETURN_SLACK_MIN
+        )
+        if must_reload or accept_idle:
+            reason = "reload" if must_reload else "idle"
+            return_event = {
+                "reason": reason,
+                "depart_time": int(clock),
+                "arrival_depot": int(arrive_depot),
+                "leave_depot": int(leave_depot),
+                "travel_to_depot": int(to_depot),
+                "reload_minutes": RELOAD_MINUTES,
+                "travel_depot_to_patient": int(from_depot),
+            }
+            travel_min = to_depot + RELOAD_MINUTES + from_depot
+            arrival = via_arrival
+            origin_after = depot_id
+            visits_after_depart = 0
+
+    return {
+        "travel_min": int(travel_min),
+        "arrival_before_wait": int(arrival),
+        "return_event": return_event,
+        "origin_after_return": origin_after,
+        "visits_this_tour_before_visit": int(visits_after_depart),
+        "direct_travel": int(direct_travel),
+        "direct_arrival": int(direct_arrival),
+    }
+
+
+def build_teams_info(backend: str | None = None, geocode: dict | None = None) -> pd.DataFrame:
     backend = backend or choose_backend()
+    geocode = geocode or geocode_depot()
+    lat, lon = float(geocode["lat"]), float(geocode["lon"])
+    try:
+        slat, slon, snap_m = _snap_point(lat, lon, backend)
+    except Exception:
+        slat, slon, snap_m = lat, lon, 0.0
     rows = []
-    for spec in HOSPITAL_BASES:
-        lat, lon = spec["base_lat"], spec["base_lon"]
-        try:
-            slat, slon, snap_m = _snap_point(lat, lon, backend)
-        except Exception:
-            slat, slon, snap_m = lat, lon, 0.0
+    for spec in TEAM_SPECS:
         rows.append(
             {
                 **spec,
+                "base_name": DEPOT_NAME,
+                "base_address": DEPOT_ADDRESS,
+                "base_sector": DEPOT_SECTOR,
                 "base_lat": slat,
                 "base_lon": slon,
+                "geocode_query": DEPOT_GEOCODE_QUERY,
                 "geocode_lat": lat,
                 "geocode_lon": lon,
+                "geocode_display_name": geocode.get("display_name"),
+                "geocode_source": geocode.get("source"),
                 "snap_m": round(float(snap_m), 1),
+                "depot_id": DEPOT_ID,
                 "city": CITY_NAME,
             }
         )
@@ -332,7 +446,6 @@ def simular_pacientes(
     for d in range(ndias):
         slot_starts = np.linspace(8, 14, npac)
         for i in range(npac):
-            # Preserve the historical RNG stream used for windows/care/type.
             _ = float(rng.uniform(1, 9))
             _ = float(rng.uniform(1, 9))
             start = int(round(slot_starts[i] + float(rng.uniform(-0.4, 0.4))))
@@ -375,10 +488,10 @@ def simular_pacientes(
 
 
 def _day_locations(df_day: pd.DataFrame, teams_df: pd.DataFrame):
-    teams_df = teams_df.sort_values("team_id").reset_index(drop=True)
     df_day = df_day.reset_index(drop=True)
-    ids = [f"BASE:{tid}" for tid in teams_df["team_id"].tolist()]
-    coords = [(float(r.base_lat), float(r.base_lon)) for r in teams_df.itertuples()]
+    depot = teams_df.iloc[0]
+    ids = [DEPOT_ID]
+    coords = [(float(depot.base_lat), float(depot.base_lon))]
     ids += df_day["patient_id"].tolist()
     coords += [(float(r.lat), float(r.lon)) for r in df_day.itertuples()]
     return ids, coords
@@ -409,31 +522,55 @@ def compute_day_matrix(day: int, df_day: pd.DataFrame, teams_df: pd.DataFrame, b
     return ids, minutes, meters
 
 
+def _clear_routing_cache():
+    if ROUTING_DIR.exists():
+        for path in ROUTING_DIR.glob("day_*.json"):
+            path.unlink()
+        geom = ROUTING_DIR / "geometries"
+        if geom.exists():
+            shutil.rmtree(geom)
+    old_graph = DATA_DIR / "santiago_drive.graphml"
+    if old_graph.exists():
+        old_graph.unlink()
+
+
 def prepare_scenario(force: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """Geocode/snap the scenario and cache road-network travel matrices."""
     meta_path = ROUTING_DIR / "routing_meta.json"
     data_csv = DATA_DIR / "simulated_hhc_data.csv"
     teams_csv = DATA_DIR / "teams_info.csv"
-    ready = (
+    ready = False
+    if (
         not force
         and meta_path.exists()
         and data_csv.exists()
         and teams_csv.exists()
         and (ROUTING_DIR / "day_01_minutes.json").exists()
-        and "base_name" in pd.read_csv(teams_csv).columns
-        and float(pd.read_csv(data_csv)["lat"].iloc[0]) < 0
-    )
+    ):
+        meta_cached = json.loads(meta_path.read_text())
+        teams_cached = pd.read_csv(teams_csv)
+        ready = (
+            meta_cached.get("scenario_id") == SCENARIO_ID
+            and "depot_id" in teams_cached.columns
+            and len(teams_cached) == N_TEAMS
+        )
     if ready:
         meta = json.loads(meta_path.read_text())
         return pd.read_csv(data_csv), pd.read_csv(teams_csv), meta
 
+    _clear_routing_cache()
     backend = "osrm" if osrm_available() else "osmnx"
     print(f"Preparing real-geo scenario with backend={backend} ({CITY_AREA})")
     if backend == "osmnx":
         print("OSRM unavailable — falling back to local OSMnx/NetworkX drive graph.")
         _load_graph()
 
-    teams_df = build_teams_info(backend=backend)
+    geocode = geocode_depot()
+    print(
+        f"Depot geocode ({geocode.get('source')}): "
+        f"{geocode['lat']:.6f}, {geocode['lon']:.6f} · {geocode.get('display_name')}"
+    )
+    teams_df = build_teams_info(backend=backend, geocode=geocode)
     data_all = simular_pacientes(backend=backend)
     teams_df.to_csv(teams_csv, index=False)
     data_all.to_csv(data_csv, index=False)
@@ -459,7 +596,24 @@ def prepare_scenario(force: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, d
         if backend == "osrm":
             time.sleep(0.25)
 
+    hospital_bases = [
+        {
+            "team_id": spec["team_id"],
+            "team_type": spec["team_type"],
+            "base_name": DEPOT_NAME,
+            "base_address": DEPOT_ADDRESS,
+            "base_sector": DEPOT_SECTOR,
+            "depot_id": DEPOT_ID,
+            "base_lat": float(teams_df.iloc[0]["base_lat"]),
+            "base_lon": float(teams_df.iloc[0]["base_lon"]),
+            "geocode_query": DEPOT_GEOCODE_QUERY,
+            "geocode_lat": float(geocode["lat"]),
+            "geocode_lon": float(geocode["lon"]),
+        }
+        for spec in TEAM_SPECS
+    ]
     meta = {
+        "scenario_id": SCENARIO_ID,
         "city": CITY_NAME,
         "area": CITY_AREA,
         "bbox": BBOX,
@@ -473,7 +627,29 @@ def prepare_scenario(force: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, d
         "n_patients_per_day": N_PACIENTES,
         "n_teams": N_TEAMS,
         "seed": GLOBAL_SEED,
-        "hospital_bases": HOSPITAL_BASES,
+        "single_depot": True,
+        "depot": {
+            "id": DEPOT_ID,
+            "name": DEPOT_NAME,
+            "address": DEPOT_ADDRESS,
+            "sector": DEPOT_SECTOR,
+            "geocode": geocode,
+            "snapped_lat": float(teams_df.iloc[0]["base_lat"]),
+            "snapped_lon": float(teams_df.iloc[0]["base_lon"]),
+            "snap_m": float(teams_df.iloc[0]["snap_m"]),
+        },
+        "multi_trip": {
+            "max_visits_per_tour": MAX_VISITS_PER_TOUR,
+            "reload_minutes": RELOAD_MINUTES,
+            "idle_return_wait_min": IDLE_RETURN_WAIT_MIN,
+            "idle_return_slack_min": IDLE_RETURN_SLACK_MIN,
+            "when_return_happens": [
+                "reload: after 3 visits on the current tour, before the next patient",
+                "idle: if waiting for the next window would be >= 40 min and the hospital detour stays within 8 min of the direct arrival",
+                "end_of_day: every team that left the hospital returns after its last visit",
+            ],
+        },
+        "hospital_bases": hospital_bases,
         "day_summaries": travel_minutes_all,
         "note": (
             "Travel times/distances come from the road network, not Euclidean distance. "
@@ -487,9 +663,10 @@ def prepare_scenario(force: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, d
                 "# Road-network travel cache",
                 "",
                 f"- City: **{CITY_NAME}** — {CITY_AREA}",
+                f"- Depot: **{DEPOT_NAME}**, {DEPOT_ADDRESS} ({DEPOT_SECTOR})",
                 f"- Backend: `{backend}`",
                 "- Files `day_XX_minutes.json` / `day_XX_meters.json` are directed matrices.",
-                "- Node order is `day_XX_ids.json`: four hospital bases then the day's patients.",
+                "- Node order is `day_XX_ids.json`: shared depot `BASE:HPH` then the day's patients.",
                 "- Rebuild with `python geo_routing.py --force` from `notebooks/`.",
                 "",
             ]
@@ -537,6 +714,11 @@ class TravelStore:
 
     def minutes(self, day: int, origin: str, dest: str) -> int:
         self._load_day(day)
+        # Reload copies and per-team aliases resolve to the shared depot.
+        origin = DEPOT_ID if str(origin).startswith("BASE:") or str(origin).startswith("RELOAD:") else origin
+        dest = DEPOT_ID if str(dest).startswith("BASE:") or str(dest).startswith("RELOAD:") else dest
+        if origin == dest == DEPOT_ID:
+            return 0
         try:
             return int(self._minutes[int(day)][(origin, dest)])
         except KeyError as exc:
@@ -544,6 +726,10 @@ class TravelStore:
 
     def meters(self, day: int, origin: str, dest: str) -> int:
         self._load_day(day)
+        origin = DEPOT_ID if str(origin).startswith("BASE:") or str(origin).startswith("RELOAD:") else origin
+        dest = DEPOT_ID if str(dest).startswith("BASE:") or str(dest).startswith("RELOAD:") else dest
+        if origin == dest == DEPOT_ID:
+            return 0
         return int(self._meters[int(day)][(origin, dest)])
 
     def backend(self) -> str:
@@ -603,9 +789,11 @@ def route_geometry(
 
 
 def loc_coord_map(df_day: pd.DataFrame, teams_df: pd.DataFrame) -> dict[str, tuple[float, float]]:
-    out = {}
+    depot = teams_df.iloc[0]
+    depot_xy = (float(depot.base_lat), float(depot.base_lon))
+    out = {DEPOT_ID: depot_xy}
     for r in teams_df.itertuples():
-        out[f"BASE:{r.team_id}"] = (float(r.base_lat), float(r.base_lon))
+        out[f"BASE:{r.team_id}"] = depot_xy
     for r in df_day.itertuples():
         out[str(r.patient_id)] = (float(r.lat), float(r.lon))
     return out
@@ -614,11 +802,12 @@ def loc_coord_map(df_day: pd.DataFrame, teams_df: pd.DataFrame) -> dict[str, tup
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Prepare Santiago geo scenario and travel matrices")
+    parser = argparse.ArgumentParser(description="Prepare San Ramón geo scenario and travel matrices")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     data, teams, meta = prepare_scenario(force=args.force)
     reload_travel_store()
     print(teams[["team_id", "team_type", "base_name", "base_lat", "base_lon"]].to_string(index=False))
     print(f"Patients: {len(data)}  backend={meta['backend']}")
+    print("Depot:", meta.get("depot"))
     print("Mean day-1 travel min:", meta["day_summaries"][0]["mean_offdiag_min"])
