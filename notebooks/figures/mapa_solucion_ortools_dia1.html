@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_2c17ecd87d767f8d154ae6ebb80c584e {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+</head>
+<body>
+    
+    <div style="position:fixed;top:12px;left:50px;z-index:9999;background:white;padding:8px 12px;border:1px solid #ccc;font-family:sans-serif;font-size:13px;">OR-Tools VRP-TW — rutas viales Santiago de Chile · día 1</div>
+    
+            <div class="folium-map" id="map_2c17ecd87d767f8d154ae6ebb80c584e" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_2c17ecd87d767f8d154ae6ebb80c584e = L.map(
+                "map_2c17ecd87d767f8d154ae6ebb80c584e",
+                {
+                    center: [-33.44, -70.6425],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_f858a10db4f2962998dda909e3393cda = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_f858a10db4f2962998dda909e3393cda.addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            map_2c17ecd87d767f8d154ae6ebb80c584e.fitBounds(
+                [[-33.475, -70.695], [-33.405, -70.59]],
+                {}
+            );
+        
+    
+            var poly_line_28ddb323051d325e5f38bff4584e7f34 = L.polyline(
+                [[-33.421105, -70.6522], [-33.421027, -70.652887], [-33.421008, -70.653053], [-33.420999, -70.65313], [-33.420984, -70.653258], [-33.420974, -70.653341], [-33.420855, -70.654369], [-33.420805, -70.654861], [-33.420792, -70.654969], [-33.42078, -70.655052], [-33.420763, -70.655134], [-33.420742, -70.655215], [-33.420728, -70.655264], [-33.420702, -70.655344], [-33.420633, -70.655588], [-33.420624, -70.655617], [-33.420601, -70.655695], [-33.420457, -70.655726], [-33.42037, -70.655745], [-33.419731, -70.655881], [-33.418449, -70.656169], [-33.417821, -70.656317], [-33.417792, -70.656324], [-33.417652, -70.656359], [-33.41765, -70.656263], [-33.417633, -70.655588], [-33.417607, -70.654843], [-33.417605, -70.654754], [-33.417596, -70.654467], [-33.417581, -70.653925], [-33.417572, -70.653593], [-33.417568, -70.653461], [-33.417564, -70.653323], [-33.417561, -70.653158], [-33.417559, -70.652886], [-33.417567, -70.6528], [-33.417564, -70.652693], [-33.417551, -70.652607], [-33.417553, -70.652375], [-33.417562, -70.651843], [-33.417568, -70.651761], [-33.417577, -70.651677], [-33.417647, -70.651221], [-33.417713, -70.650868], [-33.417734, -70.650757], [-33.417764, -70.650599], [-33.417767, -70.650584], [-33.417845, -70.650161], [-33.417881, -70.649952], [-33.417937, -70.649562], [-33.418081, -70.648575], [-33.418089, -70.64852], [-33.418107, -70.648385], [-33.418114, -70.648328], [-33.418115, -70.648275], [-33.418102, -70.648222], [-33.418037, -70.648095], [-33.417991, -70.648007], [-33.417424, -70.646996], [-33.4171, -70.646454], [-33.417065, -70.646394], [-33.417028, -70.646326], [-33.416931, -70.646142], [-33.416665, -70.645592], [-33.416571, -70.645379], [-33.416531, -70.645283], [-33.416507, -70.645218], [-33.416475, -70.645126], [-33.416448, -70.645036], [-33.416424, -70.644937], [-33.416405, -70.644816], [-33.416398, -70.644738], [-33.416377, -70.644413], [-33.416372, -70.644304], [-33.416375, -70.644223], [-33.41638, -70.644154], [-33.416389, -70.64409], [-33.416396, -70.644033], [-33.416404, -70.643975], [-33.416428, -70.643901], [-33.416443, -70.643862], [-33.416459, -70.643831], [-33.416479, -70.6438], [-33.416498, -70.643781], [-33.41653, -70.643754], [-33.416573, -70.643755], [-33.416647, -70.643756], [-33.41692, -70.643779], [-33.417195, -70.643808], [-33.417807, -70.643879], [-33.417908, -70.643892], [-33.417937, -70.643876], [-33.417958, -70.643847], [-33.417975, -70.643793], [-33.417982, -70.643753], [-33.41799, -70.643671], [-33.417929, -70.643644], [-33.417879, -70.643621], [-33.417865, -70.643616]],
+                {"bubblingMouseEvents": true, "color": "#264653", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#264653", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_28ddb323051d325e5f38bff4584e7f34.bindTooltip(
+                `<div>
+                     E1: BASE:E1 → P6_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_683270a9638147a326d1c6103e8ebe1d = L.polyline(
+                [[-33.417865, -70.643616], [-33.41783, -70.643602], [-33.417802, -70.643592], [-33.417764, -70.643579], [-33.417787, -70.643486], [-33.417794, -70.643368], [-33.417776, -70.643241], [-33.417733, -70.643215], [-33.417181, -70.642883], [-33.416967, -70.642752], [-33.416697, -70.642584], [-33.41628, -70.642326], [-33.416207, -70.642281], [-33.415853, -70.642065], [-33.415416, -70.641798], [-33.415332, -70.641754], [-33.415282, -70.641729], [-33.414174, -70.641168], [-33.414086, -70.641124], [-33.414082, -70.641285], [-33.414061, -70.642006], [-33.414052, -70.642299], [-33.414045, -70.642536], [-33.414015, -70.643458], [-33.414013, -70.643495], [-33.414012, -70.64354], [-33.414007, -70.643651], [-33.416026, -70.643747], [-33.416125, -70.643752], [-33.416293, -70.643751], [-33.41638, -70.643751], [-33.41653, -70.643754], [-33.416573, -70.643755], [-33.416647, -70.643756], [-33.41692, -70.643779], [-33.417195, -70.643808], [-33.417807, -70.643879], [-33.417908, -70.643892], [-33.417937, -70.643876], [-33.417958, -70.643847], [-33.417975, -70.643793], [-33.417982, -70.643753], [-33.41799, -70.643671], [-33.418013, -70.643488], [-33.418027, -70.643458], [-33.418045, -70.64343], [-33.418067, -70.643408], [-33.418089, -70.643391], [-33.418113, -70.643379], [-33.418138, -70.643371], [-33.418171, -70.643361], [-33.418202, -70.643347], [-33.418252, -70.643308], [-33.41829, -70.643247], [-33.418716, -70.642266], [-33.418981, -70.641702], [-33.41919, -70.641836], [-33.419345, -70.641935]],
+                {"bubblingMouseEvents": true, "color": "#264653", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#264653", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_683270a9638147a326d1c6103e8ebe1d.bindTooltip(
+                `<div>
+                     E1: P6_Day1 → P1_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_e1223676c5235f32766eb3ff68e23152 = L.polyline(
+                [[-33.419345, -70.641935], [-33.419505, -70.642038], [-33.419379, -70.642363], [-33.419375, -70.642384], [-33.419374, -70.642396], [-33.419382, -70.642427], [-33.419413, -70.642498], [-33.419422, -70.642512], [-33.419432, -70.642523], [-33.419447, -70.642533], [-33.419465, -70.642538], [-33.419556, -70.642556], [-33.420182, -70.642674], [-33.420583, -70.642758], [-33.420617, -70.642767], [-33.420644, -70.642779], [-33.420671, -70.642797], [-33.420702, -70.642817], [-33.420725, -70.642828], [-33.42075, -70.642836], [-33.421458, -70.643041], [-33.422192, -70.643254], [-33.422284, -70.643288], [-33.42227, -70.643367], [-33.422034, -70.644659], [-33.422019, -70.644739], [-33.422004, -70.644821], [-33.421993, -70.644906], [-33.421915, -70.645609], [-33.421841, -70.646259], [-33.421686, -70.64765], [-33.421623, -70.648141], [-33.421468, -70.649148], [-33.42141, -70.649617], [-33.421294, -70.650565], [-33.421283, -70.650656], [-33.421267, -70.650784], [-33.421218, -70.651207], [-33.421184, -70.651505], [-33.421172, -70.651614], [-33.421105, -70.6522]],
+                {"bubblingMouseEvents": true, "color": "#264653", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#264653", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_e1223676c5235f32766eb3ff68e23152.bindTooltip(
+                `<div>
+                     E1: P1_Day1 → BASE:E1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_e9b42d281885cbd48ed29aacc03434a9 = L.polyline(
+                [[-33.443079, -70.678715], [-33.442777, -70.678732], [-33.442741, -70.678718], [-33.442714, -70.678686], [-33.442694, -70.678639], [-33.442676, -70.678575], [-33.442544, -70.678588], [-33.442564, -70.678867], [-33.442598, -70.679372], [-33.44262, -70.679699], [-33.442981, -70.679667], [-33.443162, -70.67965], [-33.443251, -70.679666], [-33.443341, -70.679676], [-33.443415, -70.679678], [-33.443489, -70.679676], [-33.443636, -70.679665], [-33.443761, -70.679656], [-33.443772, -70.679678], [-33.443794, -70.679723], [-33.443806, -70.679761], [-33.443818, -70.679823], [-33.443824, -70.679868], [-33.443831, -70.679933], [-33.44384, -70.680024], [-33.443859, -70.680148], [-33.443872, -70.680209], [-33.443892, -70.680268], [-33.443912, -70.680319], [-33.443924, -70.680463], [-33.443931, -70.680582], [-33.443982, -70.681608], [-33.444012, -70.68222], [-33.444039, -70.682777], [-33.444076, -70.683505], [-33.444104, -70.684126], [-33.444111, -70.684239], [-33.444118, -70.684369], [-33.4441, -70.684473], [-33.444097, -70.68454], [-33.444136, -70.685336], [-33.444147, -70.685473], [-33.444158, -70.685532], [-33.444179, -70.685587], [-33.444232, -70.686741], [-33.444264, -70.687431], [-33.444292, -70.688039], [-33.444312, -70.688478], [-33.444334, -70.688948], [-33.444352, -70.689337], [-33.44438, -70.689962], [-33.444386, -70.690083], [-33.444414, -70.690689], [-33.444394, -70.691084], [-33.444391, -70.691189], [-33.444393, -70.691342], [-33.444407, -70.691718], [-33.44441, -70.691769], [-33.444412, -70.691838], [-33.444416, -70.691879], [-33.44444, -70.692168], [-33.444445, -70.692207], [-33.444452, -70.692248], [-33.44455, -70.692248], [-33.4446, -70.692247], [-33.44473, -70.692246]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_e9b42d281885cbd48ed29aacc03434a9.bindTooltip(
+                `<div>
+                     E3: BASE:E3 → P2_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_0ba9ab3c32cef54cf79433c1631ec279 = L.polyline(
+                [[-33.44473, -70.692246], [-33.444955, -70.692245], [-33.445099, -70.692244], [-33.445241, -70.692251], [-33.445363, -70.692259], [-33.445969, -70.69231], [-33.446122, -70.692323], [-33.446272, -70.692336], [-33.447239, -70.692415], [-33.447977, -70.692487], [-33.448744, -70.692548], [-33.449054, -70.692571], [-33.449519, -70.692599], [-33.449582, -70.692598], [-33.449654, -70.692587], [-33.44977, -70.692568], [-33.449885, -70.69254], [-33.449987, -70.692509], [-33.450087, -70.692472], [-33.450185, -70.69243], [-33.450479, -70.692289], [-33.450615, -70.692226], [-33.450799, -70.692153], [-33.45141, -70.691946], [-33.451443, -70.691935], [-33.451519, -70.691911], [-33.4516, -70.691883], [-33.451791, -70.69182], [-33.452623, -70.691543], [-33.453569, -70.69123], [-33.453597, -70.691221], [-33.453806, -70.691151], [-33.453913, -70.691117], [-33.454034, -70.691078], [-33.453936, -70.690649], [-33.453917, -70.690573], [-33.453887, -70.690446], [-33.453729, -70.689764], [-33.453637, -70.68937], [-33.453627, -70.689324], [-33.453604, -70.689225], [-33.453513, -70.688836], [-33.453527, -70.688742], [-33.453534, -70.688653], [-33.453535, -70.688565], [-33.453531, -70.688483], [-33.453521, -70.688402], [-33.453507, -70.688322], [-33.45339, -70.687797], [-33.45338, -70.687754], [-33.453358, -70.687661], [-33.453414, -70.687644], [-33.453672, -70.687554], [-33.453784, -70.687516], [-33.453792, -70.687514], [-33.454027, -70.687432], [-33.454119, -70.6874], [-33.454361, -70.68732], [-33.454475, -70.687282], [-33.454487, -70.687278], [-33.454535, -70.687261], [-33.454597, -70.687241], [-33.4555, -70.686942], [-33.456094, -70.686746], [-33.456717, -70.686539], [-33.456782, -70.686518], [-33.456877, -70.686494], [-33.456938, -70.686495], [-33.457482, -70.686534], [-33.457486, -70.686429], [-33.45749, -70.68638]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_0ba9ab3c32cef54cf79433c1631ec279.bindTooltip(
+                `<div>
+                     E3: P2_Day1 → P3_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_5e47641f3b7af0b5858a752e642e7ede = L.polyline(
+                [[-33.45749, -70.68638], [-33.457486, -70.686429], [-33.457482, -70.686534], [-33.458445, -70.686605], [-33.458929, -70.68664], [-33.458961, -70.686643], [-33.459049, -70.686648], [-33.45905, -70.686558], [-33.459051, -70.685635], [-33.459052, -70.685605], [-33.459052, -70.685525], [-33.459051, -70.685407], [-33.459051, -70.685377], [-33.459051, -70.685339], [-33.459071, -70.685136], [-33.459082, -70.684974], [-33.459086, -70.684764], [-33.459093, -70.68416], [-33.459092, -70.684085], [-33.459092, -70.684014], [-33.459074, -70.683303], [-33.459027, -70.682171], [-33.458986, -70.681443], [-33.458809, -70.678372], [-33.458744, -70.677259], [-33.45869, -70.676403], [-33.458675, -70.67613], [-33.458655, -70.675734], [-33.458635, -70.675163], [-33.458625, -70.674994], [-33.458623, -70.674948], [-33.458618, -70.674855], [-33.458613, -70.674777], [-33.458557, -70.673743], [-33.458555, -70.673697], [-33.458549, -70.673604], [-33.458544, -70.673516], [-33.458476, -70.672282], [-33.458475, -70.672255], [-33.458471, -70.672194], [-33.458466, -70.672126], [-33.458451, -70.672046], [-33.458429, -70.671885], [-33.458144, -70.670246], [-33.457834, -70.668517], [-33.457827, -70.66847], [-33.457803, -70.668343], [-33.457472, -70.666467], [-33.457234, -70.665108], [-33.457226, -70.665063], [-33.457217, -70.665008], [-33.4572, -70.664888], [-33.457157, -70.664104], [-33.457153, -70.664071], [-33.45715, -70.664014], [-33.457143, -70.66393], [-33.457024, -70.662501], [-33.456931, -70.661269], [-33.45686, -70.661074], [-33.456839, -70.661041], [-33.456804, -70.661007], [-33.456779, -70.660994], [-33.456711, -70.660985], [-33.456618, -70.661], [-33.456611, -70.661001], [-33.456451, -70.661027], [-33.455733, -70.661143], [-33.455664, -70.661154], [-33.455544, -70.660534], [-33.455437, -70.659984], [-33.45543, -70.65995], [-33.455415, -70.659872], [-33.455393, -70.659758], [-33.455121, -70.658359], [-33.455114, -70.658325], [-33.455089, -70.658195], [-33.45518, -70.658167], [-33.455658, -70.658019], [-33.455729, -70.657996], [-33.455839, -70.657962], [-33.456303, -70.657816], [-33.456425, -70.657778], [-33.456473, -70.658323], [-33.456497, -70.658594], [-33.456502, -70.658659], [-33.456468, -70.658662], [-33.45644, -70.658665], [-33.456402, -70.658684], [-33.456226, -70.658742], [-33.456154, -70.658789], [-33.4561, -70.65883], [-33.456058, -70.658853]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_5e47641f3b7af0b5858a752e642e7ede.bindTooltip(
+                `<div>
+                     E3: P3_Day1 → P5_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_0fb8fde05893a8e4a1f536f57e1b317c = L.polyline(
+                [[-33.456058, -70.658853], [-33.4561, -70.65883], [-33.456154, -70.658789], [-33.456226, -70.658742], [-33.456402, -70.658684], [-33.45644, -70.658665], [-33.456468, -70.658662], [-33.456502, -70.658659], [-33.456552, -70.659461], [-33.456556, -70.659512], [-33.456563, -70.659654], [-33.456623, -70.659697], [-33.456662, -70.659701], [-33.456682, -70.659697], [-33.456762, -70.659684], [-33.456817, -70.659673], [-33.456985, -70.659641], [-33.458082, -70.659434], [-33.458113, -70.659428], [-33.458161, -70.659419], [-33.458264, -70.659398], [-33.458167, -70.658134], [-33.458181, -70.658005], [-33.458201, -70.657919], [-33.458224, -70.65784], [-33.458257, -70.657772], [-33.458294, -70.657716], [-33.458337, -70.657667], [-33.458403, -70.657617], [-33.458451, -70.657584], [-33.458517, -70.65756], [-33.458591, -70.657554], [-33.458667, -70.657557], [-33.458756, -70.657579], [-33.458888, -70.65763], [-33.458968, -70.657663], [-33.459042, -70.657686], [-33.459081, -70.657697], [-33.459126, -70.657711], [-33.459178, -70.657716], [-33.459414, -70.657734], [-33.459813, -70.657747], [-33.459872, -70.657749], [-33.459964, -70.657749], [-33.460044, -70.65774], [-33.460123, -70.65772], [-33.460189, -70.657688], [-33.460221, -70.65767], [-33.460271, -70.657636], [-33.460333, -70.657578], [-33.460392, -70.657515], [-33.460417, -70.657484], [-33.460441, -70.657451], [-33.460458, -70.657424], [-33.460477, -70.657395], [-33.460501, -70.657353], [-33.460523, -70.657311], [-33.460538, -70.657271], [-33.460549, -70.657227], [-33.460557, -70.65718], [-33.46056, -70.657132], [-33.460558, -70.657047], [-33.46055, -70.656803], [-33.46054, -70.656593], [-33.460537, -70.656565], [-33.460534, -70.656546], [-33.460527, -70.656458], [-33.460522, -70.656408], [-33.460518, -70.656373], [-33.460427, -70.655584], [-33.460421, -70.655531], [-33.46041, -70.655422], [-33.460399, -70.655333], [-33.460284, -70.654329], [-33.460187, -70.653489], [-33.460184, -70.653463], [-33.460174, -70.653377], [-33.460167, -70.653314], [-33.460073, -70.652526], [-33.460053, -70.652351]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_0fb8fde05893a8e4a1f536f57e1b317c.bindTooltip(
+                `<div>
+                     E3: P5_Day1 → P8_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_6fa5386048cf805c316fbe9697b7672a = L.polyline(
+                [[-33.460053, -70.652351], [-33.459989, -70.651791], [-33.459987, -70.651778], [-33.459986, -70.651765], [-33.459974, -70.651662], [-33.459968, -70.651606], [-33.459965, -70.651585], [-33.459864, -70.65068], [-33.459738, -70.649612], [-33.459689, -70.649257], [-33.459689, -70.649248], [-33.459685, -70.649216], [-33.459666, -70.649108], [-33.459647, -70.648997], [-33.459641, -70.648969], [-33.459463, -70.648097], [-33.459308, -70.647397], [-33.459302, -70.647369], [-33.459297, -70.647353], [-33.459277, -70.647253], [-33.45926, -70.647178], [-33.459144, -70.646616], [-33.459088, -70.646353], [-33.45908, -70.646316], [-33.459079, -70.646306], [-33.459065, -70.646244], [-33.45903, -70.646076], [-33.45889, -70.645402], [-33.458888, -70.645394], [-33.458882, -70.645365], [-33.458861, -70.645269], [-33.458846, -70.645203], [-33.458845, -70.645185], [-33.458836, -70.645152], [-33.458802, -70.64498], [-33.45876, -70.644784], [-33.458471, -70.643402], [-33.458466, -70.643378], [-33.45844, -70.643253], [-33.458419, -70.643155], [-33.458183, -70.642078], [-33.458001, -70.641196], [-33.457933, -70.640878], [-33.457854, -70.640508], [-33.457666, -70.639626], [-33.457658, -70.63959], [-33.457644, -70.639522], [-33.45763, -70.639458], [-33.457299, -70.637903], [-33.457118, -70.637056], [-33.457108, -70.637009], [-33.457088, -70.636914], [-33.457011, -70.636935], [-33.456987, -70.636942], [-33.456908, -70.636964], [-33.456852, -70.636976], [-33.456053, -70.63716], [-33.45597, -70.637179], [-33.454936, -70.637416], [-33.454607, -70.637492], [-33.453533, -70.637738], [-33.453489, -70.637748], [-33.453429, -70.637762], [-33.45252, -70.637948], [-33.452473, -70.63796], [-33.45241, -70.637978], [-33.452334, -70.638004], [-33.45227, -70.638027], [-33.452208, -70.638049], [-33.452163, -70.638065], [-33.452063, -70.638102], [-33.451188, -70.638404], [-33.450284, -70.638717], [-33.449335, -70.639023], [-33.449192, -70.639069], [-33.449125, -70.639091], [-33.448485, -70.639299], [-33.448209, -70.639389], [-33.448172, -70.639401], [-33.448112, -70.639421], [-33.448049, -70.639442], [-33.447118, -70.639759], [-33.447083, -70.639771], [-33.447021, -70.639792], [-33.446964, -70.639812], [-33.445949, -70.640172], [-33.445384, -70.640369], [-33.445351, -70.640381], [-33.445289, -70.640403], [-33.444647, -70.640624], [-33.444063, -70.640825], [-33.443816, -70.640911], [-33.443306, -70.641079], [-33.443269, -70.641064], [-33.443233, -70.641045], [-33.443193, -70.641018], [-33.443161, -70.64099], [-33.443122, -70.640946], [-33.443089, -70.640896], [-33.443061, -70.640841], [-33.443041, -70.640782], [-33.443046, -70.640754]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_6fa5386048cf805c316fbe9697b7672a.bindTooltip(
+                `<div>
+                     E3: P8_Day1 → P4_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_3ee102dc933adf4d6f82e2fe0d589bd9 = L.polyline(
+                [[-33.443046, -70.640754], [-33.443152, -70.64014], [-33.443217, -70.639759], [-33.443246, -70.63954], [-33.443265, -70.639267], [-33.443268, -70.639087], [-33.443263, -70.639042], [-33.443242, -70.638744], [-33.443179, -70.63838], [-33.44308, -70.637998], [-33.44307, -70.637959], [-33.443033, -70.637818], [-33.443001, -70.637712], [-33.442783, -70.636994], [-33.442746, -70.636872], [-33.44268, -70.636647], [-33.442616, -70.63643], [-33.442293, -70.635349], [-33.442199, -70.635036], [-33.442025, -70.634455], [-33.441919, -70.634099], [-33.441885, -70.633996], [-33.441876, -70.633959], [-33.44185, -70.633864], [-33.441836, -70.633817], [-33.441747, -70.633847], [-33.441376, -70.633959], [-33.440675, -70.634166], [-33.440339, -70.634265], [-33.440137, -70.634331], [-33.440097, -70.634346], [-33.440039, -70.634369], [-33.439954, -70.634409], [-33.439822, -70.634465], [-33.43969, -70.634518], [-33.439543, -70.634571], [-33.43908, -70.63471], [-33.438659, -70.634838], [-33.438348, -70.634933], [-33.438133, -70.634953], [-33.438046, -70.634954], [-33.437927, -70.634957], [-33.437886, -70.634958], [-33.437843, -70.634965], [-33.437704, -70.634998], [-33.43744, -70.635076], [-33.43738, -70.635094], [-33.437266, -70.635135], [-33.437166, -70.635181], [-33.437117, -70.635202], [-33.437061, -70.635225], [-33.436911, -70.635287], [-33.436815, -70.635327], [-33.436759, -70.635347], [-33.436732, -70.635357], [-33.436638, -70.635381], [-33.436596, -70.635392], [-33.43652, -70.635403], [-33.436487, -70.635409], [-33.436377, -70.635417], [-33.436403, -70.635353], [-33.436421, -70.635307], [-33.436431, -70.635253], [-33.436443, -70.635199], [-33.436447, -70.635127], [-33.436447, -70.635029], [-33.436448, -70.63494], [-33.43645, -70.634804], [-33.436455, -70.634663], [-33.436464, -70.634427], [-33.436474, -70.634274], [-33.436477, -70.634214], [-33.436478, -70.634084], [-33.436475, -70.633982], [-33.436472, -70.633926], [-33.436467, -70.633877], [-33.436449, -70.633777], [-33.436433, -70.633702], [-33.436416, -70.633639], [-33.436386, -70.63354], [-33.43636, -70.633466], [-33.436325, -70.633377], [-33.436298, -70.633322], [-33.436263, -70.633271], [-33.436222, -70.633223], [-33.436178, -70.633178], [-33.436133, -70.633137], [-33.436072, -70.633091], [-33.436005, -70.633047], [-33.435864, -70.632964], [-33.435808, -70.632926], [-33.435761, -70.632884], [-33.435727, -70.63285], [-33.435686, -70.632801], [-33.435655, -70.63276], [-33.435619, -70.632708], [-33.435557, -70.632612], [-33.435081, -70.631581], [-33.43401, -70.629289], [-33.433917, -70.62909], [-33.433819, -70.628896], [-33.433714, -70.628706], [-33.433604, -70.62852], [-33.433489, -70.62834], [-33.433375, -70.628174], [-33.433255, -70.628012], [-33.433132, -70.627856], [-33.431867, -70.626483], [-33.431661, -70.626271], [-33.43145, -70.626065], [-33.431234, -70.625867], [-33.431014, -70.625676], [-33.430805, -70.625504], [-33.430591, -70.625339], [-33.430375, -70.62518], [-33.430155, -70.625027], [-33.429011, -70.624264], [-33.428846, -70.624167], [-33.428678, -70.624075], [-33.428508, -70.623988], [-33.42832, -70.6239], [-33.42813, -70.623819], [-33.427938, -70.623744], [-33.426477, -70.623257], [-33.426312, -70.623194], [-33.426133, -70.623116], [-33.425542, -70.622842], [-33.425398, -70.622773], [-33.425255, -70.622699], [-33.425128, -70.622626], [-33.425012, -70.622551], [-33.424817, -70.622419], [-33.424627, -70.622276], [-33.424509, -70.62218], [-33.424401, -70.622088], [-33.424285, -70.621983], [-33.424162, -70.621859], [-33.424113, -70.621811], [-33.424068, -70.621765], [-33.423904, -70.621592], [-33.423789, -70.621465], [-33.42365, -70.621298], [-33.423496, -70.621097], [-33.423382, -70.620934], [-33.423289, -70.620792], [-33.423177, -70.620613], [-33.423075, -70.62043], [-33.422958, -70.620221], [-33.422835, -70.619967], [-33.422733, -70.619744], [-33.42266, -70.619558], [-33.422575, -70.619332], [-33.422498, -70.619104], [-33.422466, -70.619008], [-33.422414, -70.618843], [-33.422319, -70.618521], [-33.422219, -70.618165], [-33.421934, -70.617152], [-33.4217, -70.616334], [-33.421291, -70.614908], [-33.421165, -70.614509], [-33.42103, -70.614131], [-33.420873, -70.61376], [-33.420707, -70.613417], [-33.420527, -70.613082], [-33.420278, -70.612661], [-33.420065, -70.612336], [-33.419624, -70.611706], [-33.419208, -70.61113], [-33.419003, -70.610853], [-33.418827, -70.610624], [-33.418628, -70.610389], [-33.418432, -70.610172], [-33.418163, -70.609891], [-33.417913, -70.60965], [-33.417816, -70.609556], [-33.417432, -70.609193], [-33.417054, -70.608822], [-33.416885, -70.608672], [-33.41672, -70.608527], [-33.416557, -70.608411], [-33.416402, -70.608298], [-33.416251, -70.608193], [-33.416097, -70.608092], [-33.41594, -70.60799], [-33.415725, -70.607872], [-33.415586, -70.607801], [-33.415442, -70.607733], [-33.415258, -70.60766], [-33.415093, -70.607599], [-33.414897, -70.607538], [-33.414696, -70.607485], [-33.414448, -70.607422], [-33.413965, -70.607315], [-33.413357, -70.607176], [-33.412938, -70.607083], [-33.412673, -70.607023], [-33.412454, -70.606966], [-33.412236, -70.606903], [-33.411993, -70.606803], [-33.41177, -70.606714], [-33.411538, -70.606615], [-33.411424, -70.606571], [-33.411336, -70.606535], [-33.411271, -70.606501], [-33.411186, -70.606451], [-33.411134, -70.60641], [-33.411089, -70.606366], [-33.411054, -70.606323], [-33.41102, -70.606268], [-33.410988, -70.606198], [-33.410958, -70.606113], [-33.410943, -70.606038], [-33.410937, -70.605954], [-33.410938, -70.605874], [-33.410944, -70.605801], [-33.410961, -70.605694], [-33.411069, -70.605207], [-33.411088, -70.605128], [-33.411196, -70.604657], [-33.411426, -70.603555], [-33.411434, -70.603517], [-33.411413, -70.603401], [-33.412789, -70.604249]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_3ee102dc933adf4d6f82e2fe0d589bd9.bindTooltip(
+                `<div>
+                     E3: P4_Day1 → P13_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_d76a4644959515d33c5e036eb4abec95 = L.polyline(
+                [[-33.412789, -70.604249], [-33.413209, -70.604508], [-33.41324, -70.604529], [-33.413359, -70.604604], [-33.413881, -70.604963], [-33.414284, -70.605313], [-33.414336, -70.605358], [-33.414569, -70.60556], [-33.414863, -70.605856], [-33.415261, -70.606231], [-33.415389, -70.606344], [-33.415736, -70.606651], [-33.41586, -70.60674], [-33.415894, -70.606759], [-33.415927, -70.606769], [-33.415998, -70.606785], [-33.416049, -70.606797], [-33.416111, -70.606856], [-33.416362, -70.607096], [-33.416415, -70.607141], [-33.416545, -70.607251], [-33.416572, -70.607276], [-33.416914, -70.607599], [-33.417736, -70.608367], [-33.417817, -70.608441], [-33.418013, -70.608624], [-33.418051, -70.60866], [-33.418131, -70.608735], [-33.418304, -70.608906], [-33.418527, -70.609127], [-33.418747, -70.609353], [-33.418792, -70.6094], [-33.418854, -70.609462], [-33.418911, -70.60952], [-33.418938, -70.609551], [-33.419203, -70.609842], [-33.419432, -70.6101], [-33.419623, -70.610331], [-33.419721, -70.610461], [-33.419911, -70.610735], [-33.420153, -70.611078], [-33.420186, -70.611124], [-33.420244, -70.611206], [-33.420139, -70.611286], [-33.420105, -70.611305], [-33.420018, -70.611352], [-33.419928, -70.611393], [-33.419496, -70.611558], [-33.419371, -70.611604], [-33.419248, -70.611652], [-33.419166, -70.611676], [-33.419107, -70.611689], [-33.419039, -70.611702], [-33.418946, -70.611712], [-33.418897, -70.61173], [-33.418849, -70.611753], [-33.418796, -70.611785], [-33.418747, -70.611825], [-33.418396, -70.612191], [-33.418928, -70.612976], [-33.419336, -70.613617], [-33.41951, -70.613894], [-33.419672, -70.614173], [-33.419741, -70.614312], [-33.41979, -70.614422], [-33.419828, -70.614515], [-33.419858, -70.614591], [-33.419922, -70.61477], [-33.420005, -70.615029], [-33.42002, -70.615074], [-33.420047, -70.615154], [-33.420084, -70.615246], [-33.420096, -70.615273], [-33.420131, -70.615349], [-33.420273, -70.615621], [-33.420531, -70.616095], [-33.420814, -70.6166], [-33.421064, -70.617079], [-33.420895, -70.617306], [-33.420875, -70.617334], [-33.420827, -70.617398], [-33.420988, -70.617579], [-33.421357, -70.617994], [-33.421424, -70.618076], [-33.42146, -70.618126], [-33.421531, -70.618228], [-33.421548, -70.618254], [-33.421585, -70.618306], [-33.421604, -70.618334], [-33.421718, -70.618506], [-33.421767, -70.618581], [-33.421824, -70.61868], [-33.421859, -70.618753], [-33.421871, -70.618778], [-33.421884, -70.61881], [-33.421932, -70.618924], [-33.42204, -70.619194], [-33.422146, -70.619468], [-33.422213, -70.619617], [-33.422239, -70.619724], [-33.422276, -70.61984], [-33.422314, -70.619945], [-33.422356, -70.620046], [-33.422453, -70.620231], [-33.422605, -70.620512], [-33.422688, -70.620658], [-33.422741, -70.620746], [-33.422805, -70.62084], [-33.422871, -70.620931], [-33.422946, -70.621013], [-33.423031, -70.621094], [-33.423099, -70.621147], [-33.423229, -70.621237], [-33.423335, -70.621314], [-33.42344, -70.621395], [-33.42353, -70.621466], [-33.423624, -70.621532], [-33.423663, -70.621584], [-33.42376, -70.621704], [-33.423837, -70.621789], [-33.423891, -70.621852], [-33.423964, -70.621925], [-33.423992, -70.621955], [-33.424041, -70.622006], [-33.424133, -70.622097], [-33.424214, -70.622171], [-33.424341, -70.622286], [-33.424442, -70.622368], [-33.424576, -70.622469], [-33.424679, -70.622544], [-33.424792, -70.622624], [-33.424907, -70.622707], [-33.425004, -70.622771], [-33.425136, -70.622851], [-33.425304, -70.622939], [-33.425553, -70.623046], [-33.425771, -70.623135], [-33.426444, -70.623435], [-33.427734, -70.623894], [-33.428483, -70.62416], [-33.428632, -70.62422], [-33.428779, -70.624287], [-33.428923, -70.62436], [-33.429069, -70.624441], [-33.429212, -70.624528], [-33.429353, -70.624621], [-33.429925, -70.624992], [-33.430182, -70.625168], [-33.430434, -70.625352], [-33.430681, -70.625545], [-33.430906, -70.625732], [-33.431126, -70.625926], [-33.431341, -70.626127], [-33.431552, -70.626335], [-33.431758, -70.62655], [-33.433064, -70.627957], [-33.433172, -70.628079], [-33.433276, -70.628207], [-33.433375, -70.628341], [-33.433467, -70.62848], [-33.433563, -70.628641], [-33.433652, -70.628808], [-33.433733, -70.62898], [-33.435388, -70.632597], [-33.435732, -70.633381], [-33.435778, -70.633503], [-33.43582, -70.633629], [-33.435855, -70.633757], [-33.435885, -70.633887], [-33.435908, -70.634019], [-33.435929, -70.634184], [-33.43594, -70.634351], [-33.435942, -70.634518], [-33.435934, -70.634684], [-33.435917, -70.63485], [-33.435847, -70.635243], [-33.435766, -70.635637], [-33.435377, -70.637431], [-33.435293, -70.637818], [-33.435132, -70.638273], [-33.43502, -70.638609], [-33.434937, -70.638879], [-33.434845, -70.639093], [-33.434788, -70.639212], [-33.434704, -70.639366], [-33.434582, -70.639561], [-33.434482, -70.639754], [-33.434427, -70.639866], [-33.43437, -70.639975], [-33.434315, -70.640066], [-33.434211, -70.640181], [-33.434175, -70.640292], [-33.434114, -70.640481], [-33.434056, -70.640663], [-33.433911, -70.641119], [-33.433801, -70.641467], [-33.433602, -70.642051], [-33.433491, -70.642385], [-33.43346, -70.642477], [-33.433521, -70.642539], [-33.433561, -70.642562], [-33.43393, -70.642682], [-33.433976, -70.642681], [-33.434024, -70.642662], [-33.434111, -70.642685], [-33.434134, -70.642688], [-33.434235, -70.642712], [-33.434519, -70.642776], [-33.434566, -70.642786], [-33.434579, -70.642788], [-33.434592, -70.642791], [-33.434703, -70.642817], [-33.434802, -70.642842], [-33.434861, -70.642861], [-33.435496, -70.643059], [-33.435554, -70.6431], [-33.435608, -70.643141], [-33.43567, -70.64318], [-33.435733, -70.643213], [-33.435862, -70.643287], [-33.435982, -70.643356], [-33.436295, -70.643489], [-33.43632, -70.6435], [-33.43637, -70.643521], [-33.436438, -70.643545], [-33.436505, -70.643558], [-33.436517, -70.643668], [-33.436592, -70.644354], [-33.436596, -70.644389], [-33.436664, -70.645028], [-33.436726, -70.645646], [-33.436733, -70.645711], [-33.436743, -70.645807], [-33.436754, -70.645902], [-33.436821, -70.646468], [-33.436894, -70.647157], [-33.436897, -70.647184], [-33.436902, -70.647232], [-33.436908, -70.647292], [-33.436967, -70.647863], [-33.437028, -70.648436], [-33.437033, -70.648483], [-33.43704, -70.648547], [-33.437046, -70.648601], [-33.437088, -70.648972], [-33.437091, -70.649009], [-33.437112, -70.649204], [-33.437122, -70.649303], [-33.437138, -70.649464], [-33.437149, -70.649567], [-33.437166, -70.64974], [-33.437171, -70.649793], [-33.437184, -70.649909], [-33.437194, -70.649996], [-33.437338, -70.65122], [-33.437346, -70.651289], [-33.437355, -70.651365], [-33.437467, -70.652341], [-33.437492, -70.652556], [-33.437503, -70.652651], [-33.437516, -70.652767], [-33.43752, -70.6528], [-33.437556, -70.653119], [-33.437591, -70.653431], [-33.437602, -70.65353], [-33.437641, -70.653882], [-33.437657, -70.654023], [-33.437736, -70.654779], [-33.437804, -70.655438], [-33.437813, -70.655525], [-33.437939, -70.656752], [-33.437942, -70.656783], [-33.437953, -70.656885], [-33.43796, -70.656956], [-33.438091, -70.658138], [-33.438096, -70.658183], [-33.438105, -70.658265], [-33.438115, -70.658358], [-33.438127, -70.658467], [-33.438176, -70.65892], [-33.438238, -70.659457], [-33.438244, -70.659509], [-33.438251, -70.659567], [-33.438257, -70.659632], [-33.438309, -70.660184], [-33.438311, -70.660211], [-33.438316, -70.660259], [-33.438321, -70.660302], [-33.438345, -70.660538], [-33.438387, -70.660949], [-33.438394, -70.661023], [-33.438526, -70.662343], [-33.438532, -70.662401], [-33.438636, -70.663425], [-33.438681, -70.663876], [-33.438748, -70.664532], [-33.43876, -70.664653], [-33.438822, -70.66522], [-33.438903, -70.66595], [-33.438978, -70.666641], [-33.43901, -70.66695], [-33.439079, -70.667692], [-33.439142, -70.66842], [-33.439149, -70.668506], [-33.439159, -70.668616], [-33.439219, -70.668613], [-33.440237, -70.668572], [-33.440266, -70.668568], [-33.440303, -70.668564], [-33.44036, -70.668551], [-33.440948, -70.668426], [-33.441458, -70.66831], [-33.441501, -70.66866], [-33.441533, -70.668936], [-33.441646, -70.669941], [-33.441656, -70.67002], [-33.441662, -70.670076], [-33.441615, -70.670075], [-33.441106, -70.67015], [-33.441114, -70.670216], [-33.441148, -70.670532], [-33.441208, -70.670524]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_d76a4644959515d33c5e036eb4abec95.bindTooltip(
+                `<div>
+                     E3: P13_Day1 → P7_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_bca10c3efd537ebbe70b7e15fa73cbae = L.polyline(
+                [[-33.441208, -70.670524], [-33.441148, -70.670532], [-33.441114, -70.670216], [-33.441106, -70.67015], [-33.440565, -70.670229], [-33.440545, -70.670232], [-33.440488, -70.670241], [-33.439454, -70.670367], [-33.439398, -70.670374], [-33.43934, -70.670381], [-33.439448, -70.67143], [-33.43947, -70.67164], [-33.43956, -70.672518], [-33.439655, -70.673424], [-33.439725, -70.674097], [-33.439739, -70.674229], [-33.439745, -70.674287], [-33.439752, -70.674355], [-33.439771, -70.674539], [-33.439893, -70.675713], [-33.440002, -70.676666], [-33.440121, -70.677718], [-33.441295, -70.677615], [-33.441334, -70.677612], [-33.44234, -70.677522], [-33.442427, -70.677514], [-33.442472, -70.677508], [-33.442523, -70.677501], [-33.443382, -70.677427], [-33.443414, -70.677425], [-33.443531, -70.6784], [-33.443541, -70.678487], [-33.443444, -70.678497], [-33.443361, -70.678505], [-33.44332, -70.678636], [-33.443315, -70.678653], [-33.443306, -70.67867], [-33.443292, -70.678685], [-33.443274, -70.678699], [-33.44325, -70.678705], [-33.443079, -70.678715]],
+                {"bubblingMouseEvents": true, "color": "#2A9D8F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2A9D8F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_bca10c3efd537ebbe70b7e15fa73cbae.bindTooltip(
+                `<div>
+                     E3: P7_Day1 → BASE:E3
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_9f092265d7f434f13f7c7bb537050c57 = L.polyline(
+                [[-33.442356, -70.640224], [-33.442707, -70.641085], [-33.44274, -70.641112], [-33.442771, -70.641128], [-33.442803, -70.641138], [-33.44283, -70.641138], [-33.442855, -70.641133], [-33.442883, -70.641121], [-33.442908, -70.641102], [-33.442943, -70.641071], [-33.442999, -70.641014], [-33.443041, -70.640782], [-33.443152, -70.64014], [-33.443217, -70.639759], [-33.443246, -70.63954], [-33.443265, -70.639267], [-33.443268, -70.639087], [-33.443263, -70.639042], [-33.443242, -70.638744], [-33.443179, -70.63838], [-33.44308, -70.637998], [-33.44307, -70.637959], [-33.443033, -70.637818], [-33.443001, -70.637712], [-33.442783, -70.636994], [-33.442746, -70.636872], [-33.44268, -70.636647], [-33.442616, -70.63643], [-33.442293, -70.635349], [-33.442199, -70.635036], [-33.442025, -70.634455], [-33.441919, -70.634099], [-33.441885, -70.633996], [-33.441876, -70.633959], [-33.44185, -70.633864], [-33.441836, -70.633817], [-33.441812, -70.633741], [-33.441761, -70.633572], [-33.441692, -70.633353], [-33.441519, -70.632805], [-33.441444, -70.632565], [-33.441426, -70.632507], [-33.441402, -70.632431], [-33.441379, -70.632387], [-33.441358, -70.632346], [-33.441331, -70.63228], [-33.441294, -70.632178], [-33.441257, -70.632043], [-33.441225, -70.63189], [-33.441195, -70.631715], [-33.441172, -70.631521], [-33.441166, -70.631472], [-33.441164, -70.631446], [-33.441164, -70.631334], [-33.44115, -70.631265], [-33.440951, -70.630285], [-33.440924, -70.630149], [-33.440912, -70.630088], [-33.440887, -70.629968], [-33.440865, -70.629858], [-33.440657, -70.628833], [-33.440437, -70.627745], [-33.440362, -70.627376], [-33.440353, -70.627332], [-33.440337, -70.627253], [-33.440255, -70.62685], [-33.440049, -70.625868], [-33.439828, -70.624835], [-33.439818, -70.62479], [-33.439816, -70.624781], [-33.439794, -70.624669], [-33.439775, -70.624578], [-33.439649, -70.623967], [-33.439575, -70.623628], [-33.43954, -70.623466], [-33.439432, -70.622971], [-33.439239, -70.622083], [-33.439209, -70.62191], [-33.439197, -70.621826], [-33.439191, -70.621754], [-33.439189, -70.621684], [-33.43919, -70.621616], [-33.439191, -70.621584], [-33.439192, -70.621519], [-33.439199, -70.621435], [-33.439234, -70.621007], [-33.439235, -70.620944], [-33.439233, -70.620873], [-33.439223, -70.620776], [-33.439207, -70.620664], [-33.439082, -70.620055], [-33.439063, -70.619965], [-33.439046, -70.619886], [-33.438971, -70.619536]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_9f092265d7f434f13f7c7bb537050c57.bindTooltip(
+                `<div>
+                     E4: BASE:E4 → P9_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_a3a65702f634af5619341f0d0d290ca0 = L.polyline(
+                [[-33.438971, -70.619536], [-33.438789, -70.61869], [-33.438776, -70.618628], [-33.438755, -70.618536], [-33.438736, -70.618445], [-33.438486, -70.617273], [-33.438464, -70.617165], [-33.438386, -70.616725], [-33.438265, -70.615957], [-33.438257, -70.615907], [-33.438239, -70.615813], [-33.438324, -70.615793], [-33.438683, -70.615711], [-33.439155, -70.615604], [-33.43926, -70.61558], [-33.439292, -70.615572], [-33.439361, -70.615556], [-33.439461, -70.615535], [-33.439514, -70.615522], [-33.440428, -70.615317], [-33.440465, -70.615308], [-33.440544, -70.61529], [-33.440657, -70.615265], [-33.441614, -70.615049], [-33.442215, -70.614914], [-33.44255, -70.614838], [-33.442594, -70.614828], [-33.442649, -70.614816], [-33.443356, -70.614656], [-33.443953, -70.614521], [-33.444151, -70.614477], [-33.444207, -70.614464], [-33.444832, -70.614323], [-33.445395, -70.614202], [-33.445415, -70.614199], [-33.445727, -70.614131], [-33.446316, -70.614002], [-33.446664, -70.613925], [-33.446735, -70.61391], [-33.44683, -70.613887], [-33.446927, -70.613866], [-33.447168, -70.613813], [-33.447377, -70.613764], [-33.447557, -70.613728], [-33.44794, -70.613643], [-33.448076, -70.613613], [-33.448223, -70.613581], [-33.448834, -70.613446], [-33.448865, -70.613439], [-33.448942, -70.613422], [-33.449018, -70.613406], [-33.449222, -70.613361], [-33.449948, -70.6132], [-33.450743, -70.613025], [-33.450834, -70.613005], [-33.451106, -70.612945], [-33.451436, -70.612873], [-33.4515, -70.612858], [-33.451641, -70.612827], [-33.451927, -70.612764], [-33.451942, -70.612761], [-33.45214, -70.612717], [-33.452441, -70.612651], [-33.452776, -70.612577], [-33.452836, -70.612564], [-33.453131, -70.612499], [-33.453184, -70.612487], [-33.453261, -70.61247], [-33.453368, -70.61238], [-33.453492, -70.611281], [-33.453506, -70.611159], [-33.453517, -70.611043], [-33.453677, -70.609687], [-33.453704, -70.609473], [-33.453745, -70.609137], [-33.453753, -70.609072], [-33.453758, -70.609033], [-33.453761, -70.609013], [-33.453773, -70.608889], [-33.453784, -70.608791], [-33.453919, -70.607635], [-33.453948, -70.607379], [-33.453958, -70.607282], [-33.453962, -70.607246], [-33.453968, -70.607192], [-33.45408, -70.60611], [-33.454181, -70.605146], [-33.454188, -70.605069], [-33.454198, -70.604989], [-33.454209, -70.604884], [-33.454223, -70.60475], [-33.454299, -70.60402], [-33.4543, -70.604008], [-33.454348, -70.603546], [-33.454355, -70.603486], [-33.454365, -70.603384], [-33.454376, -70.603284], [-33.454423, -70.602835], [-33.45445, -70.602575], [-33.454459, -70.602483], [-33.454474, -70.602325], [-33.454498, -70.602115], [-33.454591, -70.601221], [-33.454668, -70.600481], [-33.454709, -70.600093], [-33.454713, -70.600047], [-33.454745, -70.599795], [-33.454775, -70.599765], [-33.454819, -70.599739], [-33.454908, -70.599702], [-33.454984, -70.599687], [-33.455343, -70.599674], [-33.455927, -70.599662], [-33.456043, -70.599665], [-33.45615, -70.599673], [-33.456233, -70.599684], [-33.456252, -70.599687], [-33.456321, -70.599696], [-33.456369, -70.599699], [-33.456409, -70.599704], [-33.457632, -70.59984], [-33.457668, -70.599844], [-33.457733, -70.599852], [-33.4578, -70.599859], [-33.45787, -70.599866], [-33.45893, -70.599972], [-33.458967, -70.599976], [-33.459039, -70.599983], [-33.459114, -70.599987], [-33.459352, -70.6], [-33.459522, -70.60001], [-33.459737, -70.600022], [-33.460241, -70.600049], [-33.460823, -70.600081], [-33.461194, -70.600102], [-33.461571, -70.600122], [-33.461627, -70.600126], [-33.461706, -70.60013], [-33.461783, -70.600134], [-33.462121, -70.600153], [-33.462177, -70.600156], [-33.46225, -70.60016], [-33.462696, -70.600184], [-33.463097, -70.600206], [-33.46311, -70.600207], [-33.463432, -70.600225], [-33.463544, -70.600231], [-33.464014, -70.600256], [-33.464332, -70.600273], [-33.464382, -70.600275], [-33.464479, -70.600282], [-33.464539, -70.600282], [-33.464598, -70.600281], [-33.464669, -70.60028], [-33.464714, -70.600282], [-33.464829, -70.600288], [-33.465075, -70.600301], [-33.465281, -70.600312], [-33.465488, -70.600323], [-33.465836, -70.600341], [-33.466078, -70.600354], [-33.466257, -70.600363], [-33.466351, -70.600368], [-33.466478, -70.600375], [-33.466626, -70.600382], [-33.466706, -70.600386], [-33.466798, -70.600391], [-33.467163, -70.60041], [-33.467352, -70.60042], [-33.46766, -70.600436], [-33.467752, -70.600441], [-33.467871, -70.600448], [-33.468356, -70.600473], [-33.46889, -70.600501], [-33.468936, -70.600503], [-33.469009, -70.600507], [-33.469071, -70.600511], [-33.470251, -70.600579], [-33.470303, -70.600582], [-33.470764, -70.600609], [-33.470803, -70.600612], [-33.47088, -70.600616], [-33.470882, -70.600545], [-33.470883, -70.600515], [-33.470954, -70.59881], [-33.470956, -70.598768], [-33.470959, -70.598695], [-33.470965, -70.598577], [-33.470968, -70.598505], [-33.47097, -70.598436], [-33.471019, -70.596993], [-33.471021, -70.596941], [-33.471037, -70.596516], [-33.471053, -70.596103], [-33.471059, -70.595944], [-33.470835, -70.595578], [-33.470563, -70.595135], [-33.47028, -70.594673], [-33.471193, -70.593879], [-33.471304, -70.594061]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_a3a65702f634af5619341f0d0d290ca0.bindTooltip(
+                `<div>
+                     E4: P9_Day1 → P10_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_268121bfd987c9ab7c467a2274ef2073 = L.polyline(
+                [[-33.471304, -70.594061], [-33.471193, -70.593879], [-33.47028, -70.594673], [-33.470563, -70.595135], [-33.470835, -70.595578], [-33.471059, -70.595944], [-33.471053, -70.596103], [-33.471037, -70.596516], [-33.471021, -70.596941], [-33.471019, -70.596993], [-33.47097, -70.598436], [-33.470968, -70.598505], [-33.470965, -70.598577], [-33.470959, -70.598695], [-33.470956, -70.598768], [-33.470954, -70.59881], [-33.470883, -70.600515], [-33.470882, -70.600545], [-33.47088, -70.600616], [-33.470882, -70.600803], [-33.470885, -70.601029], [-33.470885, -70.601061], [-33.470882, -70.601187], [-33.470882, -70.601235], [-33.470894, -70.601281], [-33.470915, -70.601346], [-33.47094, -70.601403], [-33.470969, -70.601458], [-33.471002, -70.601512], [-33.471036, -70.601557], [-33.471073, -70.601603], [-33.471117, -70.601638], [-33.471102, -70.601689], [-33.471101, -70.60176], [-33.471155, -70.603209], [-33.471198, -70.604343], [-33.471202, -70.604445], [-33.471204, -70.604513], [-33.471231, -70.605221], [-33.471233, -70.605284], [-33.471241, -70.605491], [-33.471266, -70.606134], [-33.471274, -70.606363], [-33.471276, -70.606407], [-33.471279, -70.606493], [-33.47122, -70.606497], [-33.470386, -70.606543], [-33.470367, -70.606544], [-33.470254, -70.606552], [-33.470257, -70.60664], [-33.470259, -70.606707], [-33.470267, -70.606971], [-33.470274, -70.607095], [-33.470293, -70.607464], [-33.47032, -70.607976], [-33.470339, -70.608348], [-33.470351, -70.608577], [-33.470359, -70.608724], [-33.470387, -70.609258], [-33.470412, -70.609732], [-33.470432, -70.610119], [-33.470452, -70.610499], [-33.470478, -70.610997], [-33.4705, -70.611418], [-33.470505, -70.611514], [-33.470525, -70.611888], [-33.470548, -70.61233], [-33.470569, -70.612731], [-33.470557, -70.612828], [-33.470549, -70.612926], [-33.470546, -70.613051], [-33.470551, -70.613176], [-33.470569, -70.613532], [-33.470571, -70.613567], [-33.470574, -70.613619], [-33.470599, -70.614038], [-33.470603, -70.614096], [-33.470608, -70.61419], [-33.470617, -70.61433], [-33.470636, -70.614686], [-33.470642, -70.614748], [-33.470653, -70.614809], [-33.470673, -70.61489], [-33.470702, -70.614967], [-33.470715, -70.615191], [-33.470739, -70.615623], [-33.470764, -70.616067], [-33.470782, -70.616394], [-33.470784, -70.616431], [-33.470788, -70.616494], [-33.470794, -70.616609], [-33.470802, -70.616773], [-33.470806, -70.616843], [-33.470821, -70.617151], [-33.470845, -70.617559], [-33.470867, -70.617959], [-33.470891, -70.618365], [-33.470915, -70.618803], [-33.470925, -70.618963], [-33.470954, -70.619478], [-33.47096, -70.61958], [-33.470968, -70.619718], [-33.470976, -70.61987], [-33.470987, -70.620064], [-33.471001, -70.620295], [-33.471023, -70.620692], [-33.471052, -70.621091], [-33.471038, -70.621137], [-33.471028, -70.621184], [-33.471022, -70.621242], [-33.471021, -70.621301], [-33.471033, -70.621537], [-33.471045, -70.621676], [-33.471052, -70.621822], [-33.471053, -70.621911], [-33.471049, -70.621991], [-33.471041, -70.622072], [-33.47103, -70.622152], [-33.471018, -70.622226], [-33.471013, -70.622301], [-33.471012, -70.622376], [-33.471017, -70.622453], [-33.471028, -70.622529], [-33.471051, -70.622634], [-33.471081, -70.622748], [-33.471113, -70.622846], [-33.471151, -70.622941], [-33.471187, -70.623008], [-33.471233, -70.623091], [-33.471334, -70.623245], [-33.471408, -70.62335], [-33.471472, -70.623444], [-33.47159, -70.623615], [-33.471613, -70.623648], [-33.471661, -70.623717], [-33.471726, -70.62381], [-33.471786, -70.623894], [-33.471829, -70.623953], [-33.471909, -70.624113], [-33.471934, -70.624179], [-33.471979, -70.624348], [-33.47199, -70.624403], [-33.472019, -70.624615], [-33.472057, -70.624974], [-33.472064, -70.625033], [-33.472119, -70.62549], [-33.4722, -70.62616], [-33.472224, -70.626358], [-33.472228, -70.626391], [-33.472241, -70.626498], [-33.472129, -70.62653], [-33.472095, -70.626539], [-33.472075, -70.626545], [-33.472045, -70.626551], [-33.471994, -70.626553], [-33.471947, -70.626562], [-33.471902, -70.626577], [-33.471649, -70.62665], [-33.471403, -70.626722], [-33.471243, -70.626768], [-33.471178, -70.626787], [-33.471185, -70.626835], [-33.471296, -70.627418], [-33.471398, -70.627966], [-33.471502, -70.62852], [-33.471608, -70.629088], [-33.471618, -70.629145], [-33.471633, -70.629225], [-33.471752, -70.62986], [-33.471861, -70.630448], [-33.471969, -70.631026], [-33.472081, -70.631625], [-33.472207, -70.632302], [-33.472247, -70.63285], [-33.472253, -70.632908], [-33.472256, -70.632977], [-33.472261, -70.633047], [-33.472302, -70.633622], [-33.47235, -70.634278], [-33.472399, -70.634959], [-33.472436, -70.635473], [-33.472441, -70.635532], [-33.472443, -70.635566], [-33.47252, -70.636636], [-33.47257, -70.637325], [-33.472621, -70.638035], [-33.472655, -70.63851], [-33.472713, -70.639309], [-33.472766, -70.64004], [-33.472817, -70.640758], [-33.472859, -70.641336], [-33.472903, -70.641948], [-33.472906, -70.641991], [-33.472914, -70.642099], [-33.472968, -70.642909], [-33.473017, -70.643662], [-33.473026, -70.643799], [-33.473109, -70.645235], [-33.473184, -70.646532], [-33.473187, -70.646583], [-33.473188, -70.646632], [-33.473192, -70.646714], [-33.473234, -70.647399], [-33.473237, -70.647464], [-33.47328, -70.648251], [-33.473281, -70.648285], [-33.473284, -70.648361], [-33.473288, -70.648445], [-33.473294, -70.648565], [-33.473345, -70.649481], [-33.473352, -70.649593], [-33.473383, -70.650148], [-33.473413, -70.650661], [-33.473431, -70.65097], [-33.473448, -70.651265], [-33.473473, -70.651703], [-33.4735, -70.652187], [-33.473532, -70.652745], [-33.473585, -70.653658], [-33.473591, -70.653761], [-33.473601, -70.653931], [-33.473616, -70.654269], [-33.47361, -70.654327], [-33.473597, -70.654384], [-33.473575, -70.654448], [-33.473544, -70.654506], [-33.473431, -70.654556], [-33.473303, -70.654618], [-33.473224, -70.654658], [-33.473119, -70.654718], [-33.472952, -70.654822], [-33.472789, -70.654934], [-33.472344, -70.655252], [-33.471737, -70.655687], [-33.471645, -70.655744], [-33.471551, -70.655796], [-33.471463, -70.655839], [-33.471373, -70.655876], [-33.471281, -70.655907], [-33.471185, -70.655933], [-33.471088, -70.655953], [-33.47099, -70.655965], [-33.470892, -70.65597], [-33.470765, -70.655976], [-33.470323, -70.655992], [-33.470218, -70.655997], [-33.470187, -70.655999], [-33.470091, -70.656003], [-33.469989, -70.656007], [-33.469977, -70.656103], [-33.469993, -70.656582], [-33.469994, -70.656599], [-33.469993, -70.656643], [-33.469997, -70.656719], [-33.470009, -70.657056], [-33.470021, -70.657384], [-33.47007, -70.65843], [-33.47013, -70.659452], [-33.470131, -70.65948], [-33.470143, -70.659678], [-33.470153, -70.65986], [-33.470219, -70.660998], [-33.47029, -70.662243], [-33.470339, -70.663086], [-33.470324, -70.663195], [-33.470315, -70.663232], [-33.470299, -70.663268], [-33.470276, -70.663303], [-33.470248, -70.663333], [-33.470211, -70.663365], [-33.470183, -70.663382], [-33.470146, -70.663405], [-33.470119, -70.66342], [-33.47008, -70.663454], [-33.469992, -70.663459], [-33.470001, -70.663762], [-33.470009, -70.664034], [-33.470028, -70.664666], [-33.470035, -70.664923], [-33.470188, -70.664921], [-33.47033, -70.66492], [-33.470417, -70.664919], [-33.470513, -70.664918], [-33.471174, -70.664908], [-33.471738, -70.664899], [-33.471787, -70.664898], [-33.47179, -70.665201], [-33.471802, -70.666311], [-33.471803, -70.666384], [-33.471809, -70.666447], [-33.471819, -70.666489], [-33.471764, -70.666544], [-33.471213, -70.66705], [-33.470696, -70.667526], [-33.470654, -70.667565], [-33.470553, -70.667659], [-33.469317, -70.66882], [-33.468289, -70.669786], [-33.46807, -70.66999], [-33.467099, -70.670894], [-33.466484, -70.671469], [-33.466466, -70.671494], [-33.466443, -70.671524], [-33.466426, -70.671558], [-33.466415, -70.671595], [-33.466409, -70.671634], [-33.466411, -70.671672], [-33.466417, -70.671708], [-33.466427, -70.671743], [-33.466429, -70.671822], [-33.46643, -70.671865], [-33.466439, -70.672192], [-33.466455, -70.6729], [-33.466458, -70.673041], [-33.466461, -70.67312], [-33.466462, -70.673171], [-33.466471, -70.673505], [-33.46649, -70.674179], [-33.466491, -70.674222], [-33.466494, -70.67432], [-33.466497, -70.674421], [-33.466499, -70.67447], [-33.46654, -70.675607], [-33.466555, -70.675983], [-33.466581, -70.676629], [-33.466593, -70.677004], [-33.466598, -70.677087], [-33.466641, -70.678457], [-33.46665, -70.678807], [-33.466653, -70.678894], [-33.466656, -70.678972], [-33.466749, -70.678977], [-33.467058, -70.678998], [-33.467493, -70.679025], [-33.467493, -70.679137], [-33.467486, -70.679404], [-33.467483, -70.679575], [-33.467473, -70.679635], [-33.467443, -70.679657], [-33.467137, -70.679631]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_268121bfd987c9ab7c467a2274ef2073.bindTooltip(
+                `<div>
+                     E4: P10_Day1 → P12_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_9f1121ca20cd6922d588a56777eaf213 = L.polyline(
+                [[-33.467137, -70.679631], [-33.467443, -70.679657], [-33.467473, -70.679635], [-33.467483, -70.679575], [-33.467486, -70.679404], [-33.467493, -70.679137], [-33.467493, -70.679025], [-33.468832, -70.679109], [-33.469141, -70.679129], [-33.469134, -70.679096], [-33.469122, -70.679067], [-33.4691, -70.679017], [-33.469071, -70.678976], [-33.469042, -70.678943], [-33.469008, -70.678912], [-33.468391, -70.678449], [-33.468067, -70.678199], [-33.467192, -70.677507], [-33.46668, -70.677059], [-33.466639, -70.677028], [-33.466593, -70.677004], [-33.466598, -70.677087], [-33.466641, -70.678457], [-33.46665, -70.678807], [-33.466653, -70.678894], [-33.466656, -70.678972], [-33.466661, -70.679058], [-33.466664, -70.679103], [-33.466688, -70.67955], [-33.466679, -70.679591], [-33.466673, -70.679632], [-33.46667, -70.679675], [-33.466669, -70.679719], [-33.466671, -70.67987], [-33.466669, -70.679963], [-33.466661, -70.680121], [-33.46666, -70.680175], [-33.466663, -70.68023], [-33.466672, -70.680298], [-33.466687, -70.680364], [-33.466706, -70.680425], [-33.466729, -70.680484], [-33.46674, -70.680572], [-33.466745, -70.680643], [-33.466764, -70.681031], [-33.466779, -70.681384], [-33.466797, -70.681748], [-33.466811, -70.682104], [-33.466828, -70.68252], [-33.466841, -70.682844], [-33.466892, -70.684105], [-33.466901, -70.684332], [-33.466904, -70.684394], [-33.466903, -70.684498], [-33.466903, -70.684593], [-33.4669, -70.68465], [-33.466834, -70.685917], [-33.466816, -70.686309], [-33.466778, -70.687112], [-33.46676, -70.687428], [-33.466757, -70.687546], [-33.466758, -70.687665], [-33.466761, -70.687757], [-33.466766, -70.68785], [-33.466749, -70.687913], [-33.466736, -70.687946], [-33.466726, -70.687972], [-33.466703, -70.688018], [-33.466679, -70.688056], [-33.46655, -70.688074], [-33.466406, -70.688089], [-33.466341, -70.688091], [-33.46629, -70.688094], [-33.466092, -70.688093], [-33.465867, -70.688092], [-33.465479, -70.688088], [-33.464268, -70.688074], [-33.464151, -70.688078], [-33.464095, -70.68808], [-33.464057, -70.68808], [-33.463866, -70.688083], [-33.463646, -70.688092], [-33.4634, -70.688113], [-33.463102, -70.688145], [-33.462658, -70.68821], [-33.46253, -70.688229], [-33.462214, -70.688274], [-33.461804, -70.688335], [-33.461776, -70.688339], [-33.461711, -70.688348], [-33.461374, -70.688397], [-33.461163, -70.68843], [-33.46094, -70.688471], [-33.460718, -70.688519], [-33.460513, -70.68857], [-33.460308, -70.688624], [-33.460011, -70.68871], [-33.459715, -70.688804], [-33.459179, -70.688985], [-33.459164, -70.68899], [-33.459105, -70.689011], [-33.459015, -70.689042], [-33.458966, -70.689059], [-33.458046, -70.689363], [-33.458008, -70.689376], [-33.457932, -70.689401], [-33.45785, -70.689425], [-33.457689, -70.689472], [-33.45761, -70.689494], [-33.457531, -70.689513], [-33.457426, -70.689531], [-33.45732, -70.689542], [-33.457196, -70.68955], [-33.457095, -70.689556], [-33.456994, -70.689566], [-33.456899, -70.689583], [-33.456805, -70.689604], [-33.456785, -70.689609], [-33.456719, -70.689626], [-33.456633, -70.689652], [-33.456201, -70.68979], [-33.455992, -70.68986], [-33.45583, -70.689919], [-33.455669, -70.689983], [-33.455343, -70.690094], [-33.455218, -70.690137], [-33.455159, -70.690157], [-33.454682, -70.690318], [-33.454157, -70.690494], [-33.454132, -70.690502], [-33.453917, -70.690573], [-33.453781, -70.690622], [-33.453692, -70.690653], [-33.453583, -70.690693], [-33.453353, -70.690775], [-33.45331, -70.690789], [-33.452338, -70.691114], [-33.451706, -70.691323], [-33.451558, -70.691376], [-33.451529, -70.691387], [-33.451422, -70.691433], [-33.451337, -70.69147], [-33.451263, -70.691507], [-33.451208, -70.69153], [-33.451147, -70.691555], [-33.451082, -70.69158], [-33.451049, -70.691592], [-33.451002, -70.691608], [-33.45053, -70.691764], [-33.4503, -70.691832], [-33.450067, -70.69189], [-33.449889, -70.691928], [-33.44971, -70.691959], [-33.44953, -70.691985], [-33.449377, -70.692003], [-33.449152, -70.692023], [-33.448719, -70.692045], [-33.448418, -70.692105], [-33.448274, -70.692128], [-33.448084, -70.692153], [-33.447864, -70.692177], [-33.446852, -70.69209], [-33.44674, -70.69208], [-33.446594, -70.692067], [-33.445689, -70.691994], [-33.445499, -70.691982], [-33.44531, -70.691975], [-33.445128, -70.691972], [-33.444947, -70.691974], [-33.444647, -70.691978], [-33.444477, -70.691976], [-33.444308, -70.691971], [-33.44409, -70.69196], [-33.443873, -70.691943], [-33.443523, -70.691911], [-33.442876, -70.691853], [-33.440398, -70.691661], [-33.440242, -70.69165], [-33.440085, -70.691646], [-33.439929, -70.69165], [-33.439791, -70.691661], [-33.439654, -70.691677], [-33.439517, -70.6917], [-33.439345, -70.691738], [-33.438345, -70.692082], [-33.438145, -70.692145], [-33.437931, -70.692193], [-33.437808, -70.692214], [-33.43763, -70.692231], [-33.436648, -70.692277], [-33.43591, -70.692312], [-33.435136, -70.692346], [-33.434419, -70.692395], [-33.434058, -70.692388], [-33.431675, -70.692268], [-33.430302, -70.692183], [-33.430001, -70.692156], [-33.429742, -70.692131], [-33.429486, -70.692104], [-33.429233, -70.692073], [-33.428324, -70.691921], [-33.427955, -70.691852], [-33.426383, -70.691558], [-33.425825, -70.691454], [-33.425778, -70.691436], [-33.42572, -70.691416], [-33.42566, -70.691392], [-33.425594, -70.691367], [-33.425552, -70.69135], [-33.425497, -70.691335], [-33.425414, -70.691319], [-33.424583, -70.691175], [-33.424347, -70.69113], [-33.424006, -70.691066], [-33.42393, -70.691052], [-33.423843, -70.691036], [-33.423476, -70.690964], [-33.42345, -70.690961], [-33.4234, -70.690953], [-33.423313, -70.69094], [-33.423268, -70.690933], [-33.422202, -70.690748], [-33.422267, -70.690141], [-33.42227, -70.690116], [-33.422279, -70.690031], [-33.422287, -70.68995], [-33.42229, -70.689922], [-33.422299, -70.689842], [-33.422311, -70.689653], [-33.422318, -70.689468], [-33.422317, -70.689353], [-33.422317, -70.689284], [-33.421564, -70.689226], [-33.421248, -70.689202], [-33.421161, -70.689196], [-33.420525, -70.689148], [-33.420121, -70.689117], [-33.420085, -70.689112], [-33.420058, -70.689109], [-33.420008, -70.689091], [-33.420066, -70.688963], [-33.420203, -70.688642], [-33.420612, -70.687682], [-33.42066, -70.687571], [-33.420713, -70.687441], [-33.420774, -70.687276], [-33.420859, -70.687026]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_9f1121ca20cd6922d588a56777eaf213.bindTooltip(
+                `<div>
+                     E4: P12_Day1 → P15_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_3df5e4da628cdd9e8f260c2f00e61c87 = L.polyline(
+                [[-33.420859, -70.687026], [-33.421093, -70.686341], [-33.421413, -70.685361], [-33.421526, -70.685012], [-33.421591, -70.684822], [-33.421635, -70.684713], [-33.421684, -70.684607], [-33.421738, -70.684504], [-33.421802, -70.684397], [-33.421871, -70.684294], [-33.421944, -70.684196], [-33.422197, -70.683931], [-33.422334, -70.683807], [-33.422427, -70.683738], [-33.422522, -70.683674], [-33.422664, -70.683588], [-33.42281, -70.683511], [-33.423637, -70.683172], [-33.423711, -70.683141], [-33.423833, -70.683077], [-33.423935, -70.683014], [-33.424038, -70.682945], [-33.424113, -70.682887], [-33.424184, -70.682825], [-33.424306, -70.682707], [-33.424395, -70.682604], [-33.424463, -70.682517], [-33.424556, -70.682399], [-33.424633, -70.68229], [-33.424729, -70.68214], [-33.424805, -70.682018], [-33.424886, -70.681875], [-33.424968, -70.681707], [-33.425043, -70.681543], [-33.425123, -70.681343], [-33.425183, -70.681178], [-33.425241, -70.680999], [-33.425303, -70.680776], [-33.425346, -70.68059], [-33.425387, -70.680385], [-33.425437, -70.680025], [-33.425476, -70.679654], [-33.425534, -70.679349], [-33.42561, -70.679078], [-33.425704, -70.678823], [-33.425834, -70.678528], [-33.42631, -70.677498], [-33.426335, -70.677445], [-33.426374, -70.677361], [-33.426413, -70.677285], [-33.42646, -70.677214], [-33.426475, -70.677195], [-33.426512, -70.67715], [-33.426547, -70.677114], [-33.426578, -70.677086], [-33.426635, -70.677034], [-33.426689, -70.676993], [-33.426745, -70.676956], [-33.426801, -70.676926], [-33.426872, -70.676906], [-33.426949, -70.676891], [-33.428136, -70.67679], [-33.42898, -70.676718], [-33.429197, -70.676699], [-33.4304, -70.676584], [-33.431329, -70.676494], [-33.432507, -70.67638], [-33.432599, -70.676371], [-33.432501, -70.675088], [-33.432497, -70.675039], [-33.43249, -70.674939], [-33.432432, -70.674046], [-33.432379, -70.67331], [-33.432375, -70.673262], [-33.43237, -70.673188], [-33.432364, -70.673112], [-33.43235, -70.672923], [-33.432342, -70.672818], [-33.432305, -70.672303], [-33.432251, -70.671506], [-33.432247, -70.671439], [-33.432239, -70.671326], [-33.432232, -70.671229], [-33.432161, -70.670237], [-33.432128, -70.669379], [-33.432127, -70.669349], [-33.432125, -70.669288], [-33.432122, -70.669169], [-33.4321, -70.668045], [-33.432097, -70.667947], [-33.432096, -70.667913], [-33.432089, -70.667687], [-33.432072, -70.666912], [-33.432071, -70.666874], [-33.432063, -70.666548], [-33.432061, -70.66646], [-33.432056, -70.665228], [-33.432056, -70.665191], [-33.432055, -70.665088], [-33.432057, -70.66483], [-33.432059, -70.664443], [-33.432066, -70.663092], [-33.432079, -70.662333], [-33.43208, -70.662137], [-33.432076, -70.66191], [-33.432057, -70.66144], [-33.432057, -70.661395], [-33.432065, -70.66135], [-33.43208, -70.661308], [-33.432103, -70.661269], [-33.432133, -70.661237], [-33.432167, -70.661213], [-33.432231, -70.661192], [-33.432366, -70.661162], [-33.433364, -70.660953], [-33.433542, -70.660912], [-33.433745, -70.660875], [-33.433971, -70.660843], [-33.434511, -70.660777], [-33.434526, -70.660775], [-33.434574, -70.66077], [-33.434573, -70.660726], [-33.434572, -70.660701], [-33.434557, -70.660157], [-33.434557, -70.660139], [-33.434556, -70.660112], [-33.434555, -70.660067], [-33.434554, -70.660022], [-33.434551, -70.659956], [-33.434544, -70.659701], [-33.43453, -70.659275], [-33.434517, -70.658908], [-33.434515, -70.658845], [-33.434511, -70.658746], [-33.434507, -70.658643], [-33.434472, -70.657739], [-33.434462, -70.657484], [-33.43446, -70.657428], [-33.434458, -70.657369], [-33.434456, -70.657325], [-33.434404, -70.656016], [-33.434403, -70.655992], [-33.434401, -70.65594], [-33.434447, -70.655936], [-33.435493, -70.655836], [-33.435541, -70.655831], [-33.435575, -70.655828], [-33.435621, -70.655822], [-33.43658, -70.655692], [-33.436656, -70.655681], [-33.437717, -70.655538], [-33.437813, -70.655525], [-33.438831, -70.655386], [-33.438908, -70.655376], [-33.438835, -70.654588], [-33.438776, -70.653958], [-33.438766, -70.653851], [-33.438728, -70.653485], [-33.438695, -70.653166], [-33.438673, -70.652952], [-33.438637, -70.652601], [-33.438626, -70.652489], [-33.438619, -70.652429], [-33.438561, -70.651863], [-33.438553, -70.651786], [-33.438543, -70.65169], [-33.438505, -70.651314], [-33.438501, -70.651276], [-33.438485, -70.651119], [-33.43848, -70.651075]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_3df5e4da628cdd9e8f260c2f00e61c87.bindTooltip(
+                `<div>
+                     E4: P15_Day1 → P11_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_445e14d0a79b293cc70fd4df480d2f62 = L.polyline(
+                [[-33.43848, -70.651075], [-33.438474, -70.651016], [-33.438406, -70.650322], [-33.438359, -70.649851], [-33.438345, -70.649705], [-33.438336, -70.649611], [-33.438307, -70.64931], [-33.438303, -70.649266], [-33.438299, -70.649225], [-33.438279, -70.649026], [-33.438274, -70.648976], [-33.438248, -70.648707], [-33.438218, -70.648433], [-33.438213, -70.648389], [-33.438208, -70.648345], [-33.438245, -70.648339], [-33.438859, -70.648243], [-33.439265, -70.648179], [-33.439281, -70.648176], [-33.439347, -70.648166], [-33.439412, -70.648157], [-33.439918, -70.648085], [-33.440076, -70.648063], [-33.440247, -70.648044], [-33.440339, -70.648043], [-33.440461, -70.648041], [-33.440485, -70.64804], [-33.440542, -70.648039], [-33.440536, -70.647975], [-33.440491, -70.647463], [-33.440481, -70.647351], [-33.440475, -70.647281], [-33.440469, -70.647221], [-33.440428, -70.646779], [-33.440425, -70.646745], [-33.440418, -70.64667], [-33.440411, -70.646588], [-33.440376, -70.646183], [-33.440336, -70.645725], [-33.440306, -70.645384], [-33.440303, -70.645352], [-33.440298, -70.645299], [-33.440292, -70.64523], [-33.440269, -70.644982], [-33.440254, -70.64482], [-33.440256, -70.644786], [-33.440267, -70.644725], [-33.440285, -70.644674], [-33.44038, -70.64471], [-33.440444, -70.644734], [-33.44054, -70.644761], [-33.440674, -70.644788], [-33.440774, -70.644801], [-33.440816, -70.644803], [-33.440925, -70.644791], [-33.441045, -70.644757], [-33.44113, -70.644724], [-33.441308, -70.644639], [-33.441522, -70.644526], [-33.44177, -70.644395], [-33.441912, -70.644308], [-33.441991, -70.644255], [-33.442063, -70.644201], [-33.442132, -70.644135], [-33.442187, -70.64408], [-33.442238, -70.644018], [-33.442278, -70.64396], [-33.442315, -70.643897], [-33.44233, -70.643865], [-33.442349, -70.643813], [-33.442364, -70.643768], [-33.442367, -70.643757], [-33.442409, -70.643566], [-33.442466, -70.643281], [-33.442619, -70.642673], [-33.442657, -70.642522], [-33.442671, -70.642459], [-33.442682, -70.642396], [-33.442691, -70.642324], [-33.442696, -70.642252], [-33.442808, -70.641857], [-33.442852, -70.641697], [-33.442897, -70.641514], [-33.442939, -70.641324], [-33.442943, -70.641307], [-33.442951, -70.641272], [-33.442969, -70.641189], [-33.442983, -70.641109], [-33.442999, -70.641014], [-33.443041, -70.640782], [-33.443152, -70.64014], [-33.443217, -70.639759], [-33.443246, -70.63954], [-33.443265, -70.639267], [-33.443268, -70.639087], [-33.443263, -70.639042], [-33.443242, -70.638744], [-33.443179, -70.63838], [-33.44308, -70.637998], [-33.44307, -70.637959], [-33.443033, -70.637818], [-33.44311, -70.63776], [-33.443139, -70.637738], [-33.443199, -70.637697], [-33.443765, -70.637364], [-33.444434, -70.636955], [-33.444469, -70.636933], [-33.444534, -70.636888], [-33.444601, -70.636849], [-33.44464, -70.636825], [-33.444745, -70.63676], [-33.444964, -70.636627], [-33.445171, -70.636502], [-33.445829, -70.636109], [-33.446012, -70.636002], [-33.446029, -70.635991], [-33.446065, -70.635969], [-33.446113, -70.63594], [-33.446182, -70.635908], [-33.44622, -70.635891], [-33.44707, -70.6356], [-33.447112, -70.635586], [-33.447174, -70.635564], [-33.447237, -70.635548], [-33.447265, -70.63554], [-33.447906, -70.635371], [-33.448058, -70.635331], [-33.448091, -70.635322], [-33.448137, -70.63531], [-33.448201, -70.635293], [-33.448247, -70.635281], [-33.448287, -70.635272], [-33.448344, -70.635257], [-33.449411, -70.634991], [-33.449528, -70.634962], [-33.449597, -70.634945], [-33.449646, -70.634933], [-33.450434, -70.634736], [-33.45052, -70.634714], [-33.451498, -70.63447], [-33.451612, -70.634442], [-33.452586, -70.634194], [-33.452626, -70.634184], [-33.452686, -70.634169], [-33.452757, -70.634151], [-33.453766, -70.633895], [-33.453791, -70.633888], [-33.453864, -70.63387], [-33.453952, -70.633847], [-33.455181, -70.633534], [-33.455969, -70.633333], [-33.456016, -70.633321], [-33.456141, -70.633329], [-33.456225, -70.633321], [-33.456245, -70.633319], [-33.456329, -70.633311], [-33.45641, -70.633293], [-33.45801, -70.632864], [-33.458528, -70.632726], [-33.458508, -70.63263], [-33.458398, -70.632116], [-33.458105, -70.630751], [-33.458099, -70.630721], [-33.45808, -70.630635], [-33.458032, -70.630649], [-33.457785, -70.630721]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_445e14d0a79b293cc70fd4df480d2f62.bindTooltip(
+                `<div>
+                     E4: P11_Day1 → P14_Day1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_a97bfd3cdea5de8ef3b5e65e6f3f3759 = L.polyline(
+                [[-33.457785, -70.630721], [-33.45691, -70.630977], [-33.456725, -70.631031], [-33.456013, -70.631239], [-33.455977, -70.631249], [-33.45589, -70.631275], [-33.455839, -70.631283], [-33.455809, -70.631288], [-33.455709, -70.631304], [-33.455642, -70.631323], [-33.455394, -70.631396], [-33.454775, -70.631575], [-33.454349, -70.631699], [-33.454265, -70.631723], [-33.454197, -70.631743], [-33.453505, -70.631943], [-33.452863, -70.63213], [-33.452137, -70.63234], [-33.451658, -70.632479], [-33.451651, -70.632611], [-33.451648, -70.63274], [-33.451647, -70.633219], [-33.451647, -70.633368], [-33.451644, -70.633468], [-33.451644, -70.633503], [-33.451628, -70.634269], [-33.451627, -70.634316], [-33.451612, -70.634442], [-33.451498, -70.63447], [-33.45052, -70.634714], [-33.450434, -70.634736], [-33.449646, -70.634933], [-33.449597, -70.634945], [-33.449528, -70.634962], [-33.449411, -70.634991], [-33.448344, -70.635257], [-33.448287, -70.635272], [-33.448247, -70.635281], [-33.448201, -70.635293], [-33.448137, -70.63531], [-33.448091, -70.635322], [-33.448058, -70.635331], [-33.447906, -70.635371], [-33.447265, -70.63554], [-33.447237, -70.635548], [-33.447174, -70.635564], [-33.447112, -70.635586], [-33.44707, -70.6356], [-33.44622, -70.635891], [-33.446182, -70.635908], [-33.446113, -70.63594], [-33.446065, -70.635969], [-33.446029, -70.635991], [-33.446012, -70.636002], [-33.445829, -70.636109], [-33.445171, -70.636502], [-33.444964, -70.636627], [-33.444745, -70.63676], [-33.44464, -70.636825], [-33.444601, -70.636849], [-33.444534, -70.636888], [-33.444469, -70.636933], [-33.444434, -70.636955], [-33.443765, -70.637364], [-33.443199, -70.637697], [-33.443139, -70.637738], [-33.44311, -70.63776], [-33.443033, -70.637818], [-33.442954, -70.637888], [-33.442902, -70.637934], [-33.442708, -70.638106], [-33.441913, -70.638806], [-33.441885, -70.63883], [-33.441813, -70.638893], [-33.441854, -70.638993], [-33.442356, -70.640224]],
+                {"bubblingMouseEvents": true, "color": "#E9C46A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E9C46A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.85, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            poly_line_a97bfd3cdea5de8ef3b5e65e6f3f3759.bindTooltip(
+                `<div>
+                     E4: P14_Day1 → BASE:E4
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_40f4208236b1b3a9a21e03aabc6077aa = L.marker(
+                [-33.421105, -70.6522],
+                {
+}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            var icon_ea31e91977d4f8870634a17516761924 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "home",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_40f4208236b1b3a9a21e03aabc6077aa.bindTooltip(
+                `<div>
+                     E1 · Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_40f4208236b1b3a9a21e03aabc6077aa.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_40f4208236b1b3a9a21e03aabc6077aa.setIcon(icon_ea31e91977d4f8870634a17516761924);
+            
+    
+            var marker_a3bd6fbcaa28f8e143f4705307760007 = L.marker(
+                [-33.437697, -70.623908],
+                {
+}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            var icon_5ad0f766e54e712a762cc25accf02c11 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "home",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_a3bd6fbcaa28f8e143f4705307760007.bindTooltip(
+                `<div>
+                     E2 · Hospital del Salvador
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_a3bd6fbcaa28f8e143f4705307760007.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_a3bd6fbcaa28f8e143f4705307760007.setIcon(icon_5ad0f766e54e712a762cc25accf02c11);
+            
+    
+            var marker_5ef3e6b51856c8a744301f63de57ec7a = L.marker(
+                [-33.443079, -70.678715],
+                {
+}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            var icon_d3cd33e6dc097f51be9e318e56d175df = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "home",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_5ef3e6b51856c8a744301f63de57ec7a.bindTooltip(
+                `<div>
+                     E3 · Hospital San Juan de Dios
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_5ef3e6b51856c8a744301f63de57ec7a.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_5ef3e6b51856c8a744301f63de57ec7a.setIcon(icon_d3cd33e6dc097f51be9e318e56d175df);
+            
+    
+            var marker_b3d0b6b8b57eb91ae3980d0e78998349 = L.marker(
+                [-33.442356, -70.640224],
+                {
+}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+            var icon_5f9048790ea4cfd126e565aff39dee08 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "home",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_b3d0b6b8b57eb91ae3980d0e78998349.bindTooltip(
+                `<div>
+                     E4 · Hospital Clínico Universidad Católica
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_b3d0b6b8b57eb91ae3980d0e78998349.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_b3d0b6b8b57eb91ae3980d0e78998349.setIcon(icon_5f9048790ea4cfd126e565aff39dee08);
+            
+    
+            var circle_marker_2a58769954aa85e9ed034796483906a0 = L.circleMarker(
+                [-33.419345, -70.641935],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_6fe5e8975b8204a30d8bd98313f879c4 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8e0a7b2b140201f76fd7727800b3c35a = $(`<div id="html_8e0a7b2b140201f76fd7727800b3c35a" style="width: 100.0%; height: 100.0%;">P1_Day1<br>E1 · llegada 10:30<br>ventana 08:00-11:00<br>en ventana</div>`)[0];
+                popup_6fe5e8975b8204a30d8bd98313f879c4.setContent(html_8e0a7b2b140201f76fd7727800b3c35a);
+            
+        
+
+        circle_marker_2a58769954aa85e9ed034796483906a0.bindPopup(popup_6fe5e8975b8204a30d8bd98313f879c4)
+        ;
+
+        
+    
+    
+            circle_marker_2a58769954aa85e9ed034796483906a0.bindTooltip(
+                `<div>
+                     P1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8dd0393a6da2dc76b5014b2772f05c42 = L.circleMarker(
+                [-33.44473, -70.692246],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_345f7e7c822ead82947186afbcdc12f8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a8e4c4c5eefb6c9a3d575ec2e8e29626 = $(`<div id="html_a8e4c4c5eefb6c9a3d575ec2e8e29626" style="width: 100.0%; height: 100.0%;">P2_Day1<br>E3 · llegada 09:00<br>ventana 09:00-12:00<br>en ventana</div>`)[0];
+                popup_345f7e7c822ead82947186afbcdc12f8.setContent(html_a8e4c4c5eefb6c9a3d575ec2e8e29626);
+            
+        
+
+        circle_marker_8dd0393a6da2dc76b5014b2772f05c42.bindPopup(popup_345f7e7c822ead82947186afbcdc12f8)
+        ;
+
+        
+    
+    
+            circle_marker_8dd0393a6da2dc76b5014b2772f05c42.bindTooltip(
+                `<div>
+                     P2
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1727015f1c513379cb332120d44e403a = L.circleMarker(
+                [-33.45749, -70.68638],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_828955feb7203570e58f5acd7fa0dfe4 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_662880f3287bc65bf2a1feca28cc1ac7 = $(`<div id="html_662880f3287bc65bf2a1feca28cc1ac7" style="width: 100.0%; height: 100.0%;">P3_Day1<br>E3 · llegada 09:33<br>ventana 09:00-13:00<br>en ventana</div>`)[0];
+                popup_828955feb7203570e58f5acd7fa0dfe4.setContent(html_662880f3287bc65bf2a1feca28cc1ac7);
+            
+        
+
+        circle_marker_1727015f1c513379cb332120d44e403a.bindPopup(popup_828955feb7203570e58f5acd7fa0dfe4)
+        ;
+
+        
+    
+    
+            circle_marker_1727015f1c513379cb332120d44e403a.bindTooltip(
+                `<div>
+                     P3
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1a80bd16193da53630b012a8892857ed = L.circleMarker(
+                [-33.443046, -70.640754],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_9562dd0b4ebc1d46792c014584beefc1 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ed70ab68d4182b651fcd3bae75ca835d = $(`<div id="html_ed70ab68d4182b651fcd3bae75ca835d" style="width: 100.0%; height: 100.0%;">P4_Day1<br>E3 · llegada 11:40<br>ventana 09:00-13:00<br>en ventana</div>`)[0];
+                popup_9562dd0b4ebc1d46792c014584beefc1.setContent(html_ed70ab68d4182b651fcd3bae75ca835d);
+            
+        
+
+        circle_marker_1a80bd16193da53630b012a8892857ed.bindPopup(popup_9562dd0b4ebc1d46792c014584beefc1)
+        ;
+
+        
+    
+    
+            circle_marker_1a80bd16193da53630b012a8892857ed.bindTooltip(
+                `<div>
+                     P4
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c390f4c99e53b55ac1be5b25dace2ff0 = L.circleMarker(
+                [-33.456058, -70.658853],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_bd8ffcbab5409da8cf5b6450b377014a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f54a7cf0484d1cdca2dcf75d69a4a0f2 = $(`<div id="html_f54a7cf0484d1cdca2dcf75d69a4a0f2" style="width: 100.0%; height: 100.0%;">P5_Day1<br>E3 · llegada 10:10<br>ventana 10:00-14:00<br>en ventana</div>`)[0];
+                popup_bd8ffcbab5409da8cf5b6450b377014a.setContent(html_f54a7cf0484d1cdca2dcf75d69a4a0f2);
+            
+        
+
+        circle_marker_c390f4c99e53b55ac1be5b25dace2ff0.bindPopup(popup_bd8ffcbab5409da8cf5b6450b377014a)
+        ;
+
+        
+    
+    
+            circle_marker_c390f4c99e53b55ac1be5b25dace2ff0.bindTooltip(
+                `<div>
+                     P5
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a13d3383f812a4c281965adeffbee0de = L.circleMarker(
+                [-33.417865, -70.643616],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_81ba14d955651e68a0bc02647bf20364 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0d8703daa95ac36ebce9a43940dc0ba3 = $(`<div id="html_0d8703daa95ac36ebce9a43940dc0ba3" style="width: 100.0%; height: 100.0%;">P6_Day1<br>E1 · llegada 10:00<br>ventana 10:00-14:00<br>en ventana</div>`)[0];
+                popup_81ba14d955651e68a0bc02647bf20364.setContent(html_0d8703daa95ac36ebce9a43940dc0ba3);
+            
+        
+
+        circle_marker_a13d3383f812a4c281965adeffbee0de.bindPopup(popup_81ba14d955651e68a0bc02647bf20364)
+        ;
+
+        
+    
+    
+            circle_marker_a13d3383f812a4c281965adeffbee0de.bindTooltip(
+                `<div>
+                     P6
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8718122ef8923e5b0666ac82800add4a = L.circleMarker(
+                [-33.441208, -70.670524],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_b1d752ab8d2e82f92c90d91a616182b1 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c2c18fe41aec38f3b785337ae3368ae2 = $(`<div id="html_c2c18fe41aec38f3b785337ae3368ae2" style="width: 100.0%; height: 100.0%;">P7_Day1<br>E3 · llegada 13:44<br>ventana 11:00-15:00<br>en ventana</div>`)[0];
+                popup_b1d752ab8d2e82f92c90d91a616182b1.setContent(html_c2c18fe41aec38f3b785337ae3368ae2);
+            
+        
+
+        circle_marker_8718122ef8923e5b0666ac82800add4a.bindPopup(popup_b1d752ab8d2e82f92c90d91a616182b1)
+        ;
+
+        
+    
+    
+            circle_marker_8718122ef8923e5b0666ac82800add4a.bindTooltip(
+                `<div>
+                     P7
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_368a45d1b1ee534f1d1212c8da001214 = L.circleMarker(
+                [-33.460053, -70.652351],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_b8e5fefed3041d4957b62bc4e592c9ac = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4f51a6b5ccd7619a15b35f6650a46c0c = $(`<div id="html_4f51a6b5ccd7619a15b35f6650a46c0c" style="width: 100.0%; height: 100.0%;">P8_Day1<br>E3 · llegada 11:00<br>ventana 11:00-15:00<br>en ventana</div>`)[0];
+                popup_b8e5fefed3041d4957b62bc4e592c9ac.setContent(html_4f51a6b5ccd7619a15b35f6650a46c0c);
+            
+        
+
+        circle_marker_368a45d1b1ee534f1d1212c8da001214.bindPopup(popup_b8e5fefed3041d4957b62bc4e592c9ac)
+        ;
+
+        
+    
+    
+            circle_marker_368a45d1b1ee534f1d1212c8da001214.bindTooltip(
+                `<div>
+                     P8
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_378156f2ff8b44401c72a5a1f71f7b4d = L.circleMarker(
+                [-33.438971, -70.619536],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_c85a0340267e0584896aae0c311a1d6d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_129685062c4cf58a0b3a1b3818604588 = $(`<div id="html_129685062c4cf58a0b3a1b3818604588" style="width: 100.0%; height: 100.0%;">P9_Day1<br>E4 · llegada 11:00<br>ventana 11:00-15:00<br>en ventana</div>`)[0];
+                popup_c85a0340267e0584896aae0c311a1d6d.setContent(html_129685062c4cf58a0b3a1b3818604588);
+            
+        
+
+        circle_marker_378156f2ff8b44401c72a5a1f71f7b4d.bindPopup(popup_c85a0340267e0584896aae0c311a1d6d)
+        ;
+
+        
+    
+    
+            circle_marker_378156f2ff8b44401c72a5a1f71f7b4d.bindTooltip(
+                `<div>
+                     P9
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0c3f3d3d78dcf96d16c34c5cd4abd207 = L.circleMarker(
+                [-33.471304, -70.594061],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_b0ac81a82f4aa3c3a2c3210e045af614 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8b3f035d7d6fa1953318dcfee233525e = $(`<div id="html_8b3f035d7d6fa1953318dcfee233525e" style="width: 100.0%; height: 100.0%;">P10_Day1<br>E4 · llegada 12:00<br>ventana 12:00-15:00<br>en ventana</div>`)[0];
+                popup_b0ac81a82f4aa3c3a2c3210e045af614.setContent(html_8b3f035d7d6fa1953318dcfee233525e);
+            
+        
+
+        circle_marker_0c3f3d3d78dcf96d16c34c5cd4abd207.bindPopup(popup_b0ac81a82f4aa3c3a2c3210e045af614)
+        ;
+
+        
+    
+    
+            circle_marker_0c3f3d3d78dcf96d16c34c5cd4abd207.bindTooltip(
+                `<div>
+                     P10
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c590bbe57bc0906ac2951dfdeedc1c9f = L.circleMarker(
+                [-33.43848, -70.651075],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_09c2d5808e5c26357b55d2d07e56d5a8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_2d5bf71d18f87f56eeb9163de0187ec3 = $(`<div id="html_2d5bf71d18f87f56eeb9163de0187ec3" style="width: 100.0%; height: 100.0%;">P11_Day1<br>E4 · llegada 14:39<br>ventana 12:00-15:00<br>en ventana</div>`)[0];
+                popup_09c2d5808e5c26357b55d2d07e56d5a8.setContent(html_2d5bf71d18f87f56eeb9163de0187ec3);
+            
+        
+
+        circle_marker_c590bbe57bc0906ac2951dfdeedc1c9f.bindPopup(popup_09c2d5808e5c26357b55d2d07e56d5a8)
+        ;
+
+        
+    
+    
+            circle_marker_c590bbe57bc0906ac2951dfdeedc1c9f.bindTooltip(
+                `<div>
+                     P11
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_75404771a52cecd9c0d2ac7055d2652f = L.circleMarker(
+                [-33.467137, -70.679631],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_a58a8b0d5718abf04411d4a44ccc4c99 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1622f04715beb2d03eb3b4abf65368b7 = $(`<div id="html_1622f04715beb2d03eb3b4abf65368b7" style="width: 100.0%; height: 100.0%;">P12_Day1<br>E4 · llegada 13:00<br>ventana 13:00-16:00<br>en ventana</div>`)[0];
+                popup_a58a8b0d5718abf04411d4a44ccc4c99.setContent(html_1622f04715beb2d03eb3b4abf65368b7);
+            
+        
+
+        circle_marker_75404771a52cecd9c0d2ac7055d2652f.bindPopup(popup_a58a8b0d5718abf04411d4a44ccc4c99)
+        ;
+
+        
+    
+    
+            circle_marker_75404771a52cecd9c0d2ac7055d2652f.bindTooltip(
+                `<div>
+                     P12
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_881ed15a2b528dbb29446602f19d99f8 = L.circleMarker(
+                [-33.412789, -70.604249],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_0cae297b151e990dbb34f0996876c4ed = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_8a4eaedca66c23dc1498ce9494964820 = $(`<div id="html_8a4eaedca66c23dc1498ce9494964820" style="width: 100.0%; height: 100.0%;">P13_Day1<br>E3 · llegada 13:00<br>ventana 13:00-17:00<br>en ventana</div>`)[0];
+                popup_0cae297b151e990dbb34f0996876c4ed.setContent(html_8a4eaedca66c23dc1498ce9494964820);
+            
+        
+
+        circle_marker_881ed15a2b528dbb29446602f19d99f8.bindPopup(popup_0cae297b151e990dbb34f0996876c4ed)
+        ;
+
+        
+    
+    
+            circle_marker_881ed15a2b528dbb29446602f19d99f8.bindTooltip(
+                `<div>
+                     P13
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6564409a3f6ecfc8dcc2941b844fea49 = L.circleMarker(
+                [-33.457785, -70.630721],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_8a8deb515062dd693eb618a441700929 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_7aa4f6f289652cec720d5a814d9c1539 = $(`<div id="html_7aa4f6f289652cec720d5a814d9c1539" style="width: 100.0%; height: 100.0%;">P14_Day1<br>E4 · llegada 15:19<br>ventana 14:00-17:00<br>en ventana</div>`)[0];
+                popup_8a8deb515062dd693eb618a441700929.setContent(html_7aa4f6f289652cec720d5a814d9c1539);
+            
+        
+
+        circle_marker_6564409a3f6ecfc8dcc2941b844fea49.bindPopup(popup_8a8deb515062dd693eb618a441700929)
+        ;
+
+        
+    
+    
+            circle_marker_6564409a3f6ecfc8dcc2941b844fea49.bindTooltip(
+                `<div>
+                     P14
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_19d555ce22c8a3528ab6325aed97ffa6 = L.circleMarker(
+                [-33.420859, -70.687026],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(map_2c17ecd87d767f8d154ae6ebb80c584e);
+        
+    
+        var popup_e00fe71d540cfb2bc6fb2bf750d0f284 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_7e963499e56e36aa18a1c5866dbee7ed = $(`<div id="html_7e963499e56e36aa18a1c5866dbee7ed" style="width: 100.0%; height: 100.0%;">P15_Day1<br>E4 · llegada 14:00<br>ventana 14:00-17:00<br>en ventana</div>`)[0];
+                popup_e00fe71d540cfb2bc6fb2bf750d0f284.setContent(html_7e963499e56e36aa18a1c5866dbee7ed);
+            
+        
+
+        circle_marker_19d555ce22c8a3528ab6325aed97ffa6.bindPopup(popup_e00fe71d540cfb2bc6fb2bf750d0f284)
+        ;
+
+        
+    
+    
+            circle_marker_19d555ce22c8a3528ab6325aed97ffa6.bindTooltip(
+                `<div>
+                     P15
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+</script>
+</html>

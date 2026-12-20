@@ -3,10 +3,10 @@
   "n_teams": 4,
   "n_dias": 20,
   "train_timesteps": 320000,
-  "visitas_en_ventana": 193,
+  "visitas_en_ventana": 297,
   "visitas_totales": 300,
-  "ventana_pct": 64.3,
-  "avg_reward": -4600.04,
+  "ventana_pct": 99.0,
+  "avg_reward": 3577.69,
   "cobertura_media": 15.0,
   "baseline_ventana_pct": 48.1,
   "baseline_avg_reward": -4647.14,
@@ -14,163 +14,169 @@
   "df_stats": [
     {
       "dia": 1,
-      "recompensa_total": -4753.096666666666,
-      "visitas_cumplidas_ventana": 8,
+      "recompensa_total": 3630.2400000000002,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 2,
-      "recompensa_total": -955.1966666666663,
-      "visitas_cumplidas_ventana": 11,
+      "recompensa_total": 3622.9700000000003,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 3,
-      "recompensa_total": -4706.05,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3623.8,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 4,
-      "recompensa_total": 1375.6466666666663,
-      "visitas_cumplidas_ventana": 13,
+      "recompensa_total": 3625.3599999999997,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 5,
-      "recompensa_total": -4236.67,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3628.3999999999996,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 6,
-      "recompensa_total": -5268.4400000000005,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3626.2999999999997,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 7,
-      "recompensa_total": -3369.1099999999997,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3614.44,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 8,
-      "recompensa_total": -1696.2700000000004,
-      "visitas_cumplidas_ventana": 12,
+      "recompensa_total": 3626.5600000000004,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 9,
-      "recompensa_total": -7504.969999999999,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3627.24,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 10,
-      "recompensa_total": -18630.973333333335,
-      "visitas_cumplidas_ventana": 7,
+      "recompensa_total": 3636.3199999999997,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 11,
-      "recompensa_total": -9594.973333333333,
-      "visitas_cumplidas_ventana": 7,
+      "recompensa_total": 3631.38,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 12,
-      "recompensa_total": -2964.483333333333,
-      "visitas_cumplidas_ventana": 10,
+      "recompensa_total": 3379.673333333333,
+      "visitas_cumplidas_ventana": 14,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 13,
-      "recompensa_total": -3690.4466666666667,
-      "visitas_cumplidas_ventana": 11,
+      "recompensa_total": 3626.1400000000003,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 14,
-      "recompensa_total": -3973.8,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3628.0800000000004,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 15,
-      "recompensa_total": -5244.033333333333,
-      "visitas_cumplidas_ventana": 10,
+      "recompensa_total": 3151.223333333333,
+      "visitas_cumplidas_ventana": 14,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 16,
-      "recompensa_total": -3285.3633333333332,
-      "visitas_cumplidas_ventana": 10,
+      "recompensa_total": 3614.0600000000004,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 17,
-      "recompensa_total": -6144.25,
-      "visitas_cumplidas_ventana": 9,
+      "recompensa_total": 3622.4800000000005,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 18,
-      "recompensa_total": -1490.966666666666,
-      "visitas_cumplidas_ventana": 11,
+      "recompensa_total": 3379.3033333333333,
+      "visitas_cumplidas_ventana": 14,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 19,
-      "recompensa_total": -1342.2733333333333,
-      "visitas_cumplidas_ventana": 10,
+      "recompensa_total": 3630.0,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     },
     {
       "dia": 20,
-      "recompensa_total": -4524.983333333334,
-      "visitas_cumplidas_ventana": 10,
+      "recompensa_total": 3629.7399999999993,
+      "visitas_cumplidas_ventana": 15,
       "total_visitas_realizadas": 15,
       "pacientes_atendidos_final": 15,
       "total_pacientes_dia": 15
     }
-  ]
+  ],
+  "city": "Santiago de Chile",
+  "area": "Santiago Centro y comunas aleda\u00f1as (Santiago, Providencia, Independencia, Recoleta, \u00d1u\u00f1oa, Estaci\u00f3n Central)",
+  "routing_backend": "osrm",
+  "travel_model": "OSM drive-network minutes (OSRM or local OSMnx graph)",
+  "prior_synthetic_ventana_pct": 64.3,
+  "prior_synthetic_avg_reward": -4600.04
 }

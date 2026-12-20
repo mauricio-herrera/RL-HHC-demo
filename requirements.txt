@@ -9,3 +9,11 @@ scipy
 openpyxl
 xlsxwriter
 ortools>=9.10
+requests
+folium
+contextily
+osmnx
+networkx
+geopandas
+pyproj
+shapely

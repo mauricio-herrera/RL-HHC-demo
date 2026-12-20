@@ -2,9 +2,9 @@
 """Formal OR-Tools VRP-TW baseline for the same HHC instances used by RL.
 
 Models each day as a multi-depot vehicle routing problem with soft time windows:
-  - 4 teams (vehicles) start/end at their bases at 08:00
+  - 4 teams (vehicles) start/end at their hospital bases at 08:00
   - 15 patients with [window_start, window_end], care time, required team type A/B
-  - Travel time matches the RL env: int(||Δpos||₂ * 10 * 5)
+  - Travel time matches the RL env: OSM drive-network minutes (same cached matrix)
   - Soft upper bounds on patient windows (late allowed with penalty)
   - High drop penalty so coverage matches RL's full-attendance objective
 
@@ -14,9 +14,14 @@ Compares head-to-head vs published RL metrics on the same seed-42 demand CSV.
 from __future__ import annotations
 
 import json
+import sys
 import time
 from collections import defaultdict
 from pathlib import Path
+
+_NB_DIR = Path(__file__).resolve().parent
+if str(_NB_DIR) not in sys.path:
+    sys.path.insert(0, str(_NB_DIR))
 
 import matplotlib
 
@@ -26,6 +31,9 @@ import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
+
+from geo_maps import plot_solution_map, write_solution_html
+from geo_routing import CITY_NAME, get_travel_store, prepare_scenario
 
 ROOT = Path(__file__).resolve().parent
 FIG_DIR = ROOT / "figures"
@@ -57,10 +65,9 @@ COLORS = {
 }
 
 
-def travel_minutes(pos_a: np.ndarray, pos_b: np.ndarray) -> int:
-    """Identical travel model to RealisticHomeCareEnv."""
-    dist = float(np.linalg.norm(np.asarray(pos_a, dtype=float) - np.asarray(pos_b, dtype=float)) * 10)
-    return int(dist * 5)
+def travel_minutes(day: int, loc_a: str, loc_b: str) -> int:
+    """Identical travel model to RealisticHomeCareEnv (road-network minutes)."""
+    return int(get_travel_store().minutes(day, loc_a, loc_b))
 
 
 def parse_hhmm(s: str) -> int:
@@ -80,10 +87,13 @@ def build_day_locations(df_day: pd.DataFrame, teams_df: pd.DataFrame):
     n_patients = len(df_day)
 
     locations = []
+    loc_ids = []
     for _, t in teams_df.iterrows():
         locations.append(np.array([t["base_lat"], t["base_lon"]], dtype=float))
+        loc_ids.append(f"BASE:{t['team_id']}")
     for _, p in df_day.iterrows():
         locations.append(np.array([p["lat"], p["lon"]], dtype=float))
+        loc_ids.append(str(p["patient_id"]))
 
     care_times = [0] * n_teams + [int(x) for x in df_day["estimated_care_time"].tolist()]
     windows = [(DAY_START, HORIZON)] * n_teams
@@ -103,6 +113,8 @@ def build_day_locations(df_day: pd.DataFrame, teams_df: pd.DataFrame):
         "n_teams": n_teams,
         "n_patients": n_patients,
         "locations": locations,
+        "loc_ids": loc_ids,
+        "day": int(df_day["day"].iloc[0]),
         "care_times": care_times,
         "windows": windows,
         "allowed": allowed,
@@ -114,14 +126,15 @@ def build_day_locations(df_day: pd.DataFrame, teams_df: pd.DataFrame):
 def greedy_edd_routes(day_pack: dict) -> dict:
     """Constructive fallback: earliest-deadline assignment with type + travel."""
     n_teams = day_pack["n_teams"]
-    locations = day_pack["locations"]
+    loc_ids = day_pack["loc_ids"]
     windows = day_pack["windows"]
     care_times = day_pack["care_times"]
     allowed = day_pack["allowed"]
     team_ids = day_pack["team_ids"]
+    day = day_pack["day"]
 
     clocks = {tid: DAY_START for tid in team_ids}
-    positions = {tid: locations[v].copy() for v, tid in enumerate(team_ids)}
+    positions = {tid: loc_ids[v] for v, tid in enumerate(team_ids)}
     routes = {tid: [] for tid in team_ids}
     remaining = set(range(day_pack["n_patients"]))
 
@@ -132,7 +145,7 @@ def greedy_edd_routes(day_pack: dict) -> dict:
             w_start, w_end = windows[node]
             for v in allowed[node]:
                 tid = team_ids[v]
-                travel = travel_minutes(positions[tid], locations[node])
+                travel = travel_minutes(day, positions[tid], loc_ids[node])
                 arrival = clocks[tid] + travel
                 if arrival < w_start:
                     arrival = w_start
@@ -146,7 +159,7 @@ def greedy_edd_routes(day_pack: dict) -> dict:
         node = n_teams + p_idx
         routes[tid].append(p_idx)
         clocks[tid] = arrival + care_times[node]
-        positions[tid] = locations[node].copy()
+        positions[tid] = loc_ids[node]
         remaining.remove(p_idx)
     return routes
 
@@ -156,10 +169,11 @@ def solve_day_vrptw(day_pack: dict, time_limit_s: int = 20, seed: int = GLOBAL_S
     n_teams = day_pack["n_teams"]
     n_patients = day_pack["n_patients"]
     n_nodes = n_teams + n_patients
-    locations = day_pack["locations"]
+    loc_ids = day_pack["loc_ids"]
     care_times = day_pack["care_times"]
     windows = day_pack["windows"]
     allowed = day_pack["allowed"]
+    day = day_pack["day"]
 
     manager = pywrapcp.RoutingIndexManager(
         n_nodes,
@@ -173,14 +187,14 @@ def solve_day_vrptw(day_pack: dict, time_limit_s: int = 20, seed: int = GLOBAL_S
         # Cumul at node = start-of-service; transit includes service at origin + travel.
         a = manager.IndexToNode(from_index)
         b = manager.IndexToNode(to_index)
-        return travel_minutes(locations[a], locations[b]) + care_times[a]
+        return travel_minutes(day, loc_ids[a], loc_ids[b]) + care_times[a]
 
     time_idx = routing.RegisterTransitCallback(time_cb)
 
     def travel_cb(from_index, to_index):
         a = manager.IndexToNode(from_index)
         b = manager.IndexToNode(to_index)
-        return travel_minutes(locations[a], locations[b])
+        return travel_minutes(day, loc_ids[a], loc_ids[b])
 
     travel_idx = routing.RegisterTransitCallback(travel_cb)
     routing.SetArcCostEvaluatorOfAllVehicles(travel_idx)
@@ -285,25 +299,25 @@ def solve_day_vrptw(day_pack: dict, time_limit_s: int = 20, seed: int = GLOBAL_S
         # Temporarily shrink to unserved only by masking via greedy on full state
         clocks = {tid: DAY_START for tid in day_pack["team_ids"]}
         positions = {
-            tid: locations[v].copy() for v, tid in enumerate(day_pack["team_ids"])
+            tid: loc_ids[v] for v, tid in enumerate(day_pack["team_ids"])
         }
         for tid, seq in routes.items():
             for p_idx in seq:
                 node = n_teams + p_idx
-                travel = travel_minutes(positions[tid], locations[node])
+                travel = travel_minutes(day, positions[tid], loc_ids[node])
                 arrival = clocks[tid] + travel
                 w_start, _ = windows[node]
                 if arrival < w_start:
                     arrival = w_start
                 clocks[tid] = arrival + care_times[node]
-                positions[tid] = locations[node].copy()
+                positions[tid] = loc_ids[node]
         remaining = [i for i in range(n_patients) if i not in served]
         for p_idx in sorted(remaining, key=lambda i: windows[n_teams + i][1]):
             node = n_teams + p_idx
             best = None
             for v in allowed[node]:
                 tid = day_pack["team_ids"][v]
-                travel = travel_minutes(positions[tid], locations[node])
+                travel = travel_minutes(day, positions[tid], loc_ids[node])
                 arrival = clocks[tid] + travel
                 w_start, w_end = windows[node]
                 if arrival < w_start:
@@ -317,7 +331,7 @@ def solve_day_vrptw(day_pack: dict, time_limit_s: int = 20, seed: int = GLOBAL_S
             _, tid, arrival = best
             routes[tid].append(p_idx)
             clocks[tid] = arrival + care_times[node]
-            positions[tid] = locations[node].copy()
+            positions[tid] = loc_ids[node]
             served.add(p_idx)
         status_name = status_name + "+REPAIR"
 
@@ -333,20 +347,21 @@ def solve_day_vrptw(day_pack: dict, time_limit_s: int = 20, seed: int = GLOBAL_S
 
 def simulate_routes_rl_timing(day_pack: dict, routes: dict) -> tuple[list[dict], dict]:
     """Replay OR-Tools routes with the same timing rules as the RL environment."""
-    locations = day_pack["locations"]
+    loc_ids = day_pack["loc_ids"]
     n_teams = day_pack["n_teams"]
     df_day = day_pack["df_day"]
+    day = day_pack["day"]
     visits = []
     total_travel = 0
     total_late = 0
 
     for v, tid in enumerate(day_pack["team_ids"]):
-        pos = locations[v].copy()
+        pos = loc_ids[v]
         clock = DAY_START
         for order, p_idx in enumerate(routes[tid], start=1):
             node = n_teams + p_idx
-            pat_pos = locations[node]
-            travel = travel_minutes(pos, pat_pos)
+            pat_pos = loc_ids[node]
+            travel = travel_minutes(day, pos, pat_pos)
             arrival = clock + travel
             row = df_day.iloc[p_idx]
             w_start = parse_hhmm(row["window_start"])
@@ -375,10 +390,10 @@ def simulate_routes_rl_timing(day_pack: dict, routes: dict) -> tuple[list[dict],
                     "solver": "ortools",
                 }
             )
-            pos = pat_pos.copy()
+            pos = pat_pos
             clock = end_time
         # Soft return-to-base overtime (matches OR model incentive)
-        ret = travel_minutes(pos, locations[v])
+        ret = travel_minutes(day, pos, loc_ids[v])
         total_travel += ret
         arrival_base = clock + ret
         total_late += max(0, arrival_base - WORKING_DAY_END)
@@ -389,87 +404,6 @@ def simulate_routes_rl_timing(day_pack: dict, routes: dict) -> tuple[list[dict],
         "total_late_min": total_late,
         "replay_objective": replay_objective,
     }
-
-
-def plot_solution_map(df_day_it, df_day, teams_df, day, save_path, title_prefix="OR-Tools"):
-    if df_day_it is None or len(df_day_it) == 0:
-        return
-    fig, ax = plt.subplots(figsize=(9.5, 8.2))
-    ax.set_facecolor("#F4F7FA")
-    pos = {r["patient_id"]: (r["lon"], r["lat"]) for _, r in df_day.iterrows()}
-    bases = {r["team_id"]: (r["base_lon"], r["base_lat"]) for _, r in teams_df.iterrows()}
-    team_type = {r["team_id"]: r["team_type"] for _, r in teams_df.iterrows()}
-    ax.grid(True, color="#D7DEE7", linestyle="--", alpha=0.9)
-
-    team_ids = sorted(df_day_it["team_id"].unique())
-    for i, tid in enumerate(team_ids):
-        color = COLORS["teams"][i % len(COLORS["teams"])]
-        visits = df_day_it[df_day_it["team_id"] == tid].sort_values("order_in_day_for_team")
-        path = [(bases[tid][0], bases[tid][1])]
-        for _, v in visits.iterrows():
-            path.append(pos[v["patient_id"]])
-        for a, b in zip(path[:-1], path[1:]):
-            ax.annotate(
-                "",
-                xy=b,
-                xytext=a,
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=2.0, mutation_scale=12, shrinkA=5, shrinkB=8),
-                zorder=3,
-            )
-        xs, ys = zip(*path)
-        ax.plot(xs, ys, color=color, linewidth=1.1, alpha=0.35, zorder=2)
-        ax.scatter(bases[tid][0], bases[tid][1], marker="s", s=200, color=color, zorder=6, edgecolor="white")
-        for _, v in visits.iterrows():
-            lon, lat = pos[v["patient_id"]]
-            ax.annotate(
-                str(int(v["order_in_day_for_team"])),
-                (lon, lat),
-                textcoords="offset points",
-                xytext=(-12, 9),
-                fontsize=8,
-                fontweight="bold",
-                color="white",
-                bbox=dict(boxstyle="circle,pad=0.2", fc=color, ec="white"),
-                zorder=7,
-            )
-
-    visit_meta = df_day_it.set_index("patient_id")
-    for _, p in df_day.iterrows():
-        pid = p["patient_id"]
-        if pid not in visit_meta.index:
-            ax.scatter(p["lon"], p["lat"], c="#94A3B8", s=90, zorder=5, edgecolor="white")
-            continue
-        meta = visit_meta.loc[pid]
-        if isinstance(meta, pd.DataFrame):
-            meta = meta.iloc[0]
-        color = COLORS["in_window"] if bool(meta["is_in_window"]) else COLORS["out_window"]
-        hora = minutes_to_hhmm(meta["arrival_time"])
-        ax.scatter(p["lon"], p["lat"], c=color, s=110, zorder=5, edgecolor="white")
-        ax.annotate(
-            f'{pid.split("_")[0]} · {hora}\n{meta["team_id"]} · {p["window_start"]}-{p["window_end"]}',
-            (p["lon"], p["lat"]),
-            textcoords="offset points",
-            xytext=(9, -7),
-            fontsize=7,
-            color=COLORS["accent"],
-            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#CFD8E3", alpha=0.9, lw=0.6),
-        )
-
-    ax.set_xlim(-0.2, 10.2)
-    ax.set_ylim(-0.2, 10.2)
-    ax.set_title(f"{title_prefix} — mapa de rutas (Día {day})")
-    legend_handles = [
-        mpatches.Patch(color=COLORS["in_window"], label="Visita en ventana"),
-        mpatches.Patch(color=COLORS["out_window"], label="Visita fuera de ventana"),
-    ]
-    for i, tid in enumerate(team_ids):
-        legend_handles.append(
-            mpatches.Patch(color=COLORS["teams"][i % len(COLORS["teams"])], label=f"Ruta {tid} (tipo {team_type[tid]})")
-        )
-    ax.legend(handles=legend_handles, loc="upper left", fontsize=8)
-    fig.tight_layout()
-    fig.savefig(save_path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
 
 
 def plot_comparison(df_cmp: pd.DataFrame, summary: dict, save_path: Path):
@@ -484,19 +418,19 @@ def plot_comparison(df_cmp: pd.DataFrame, summary: dict, save_path: Path):
     axes[0].set_ylabel("Visitas en ventana")
     axes[0].set_title("Cumplimiento de ventana por día — RL vs OR-Tools")
     axes[0].set_xticks(x)
-    axes[0].legend(frameon=False, fontsize=8)
+    axes[0].legend(frameon=False, fontsize=8, loc="lower right")
 
     methods = ["RL", "OR-Tools"]
     pcts = [summary["rl_ventana_pct"], summary["ortools_ventana_pct"]]
     colors = [COLORS["rl"], COLORS["ortools"]]
     bars = axes[1].bar(methods, pcts, color=colors, width=0.55)
-    axes[1].set_ylim(0, 100)
+    axes[1].set_ylim(0, 118)
     axes[1].set_ylabel("% en ventana")
     axes[1].set_title("Agregado 20 días")
     for bar, pct, cov in zip(bars, pcts, [summary["rl_coverage_pct"], summary["ortools_coverage_pct"]]):
         axes[1].text(
             bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + 1.5,
+            min(bar.get_height() + 2.0, 108),
             f"{pct:.1f}%\ncov {cov:.0f}%",
             ha="center",
             va="bottom",
@@ -529,8 +463,7 @@ def load_rl_day_stats() -> pd.DataFrame:
 
 
 def main(time_limit_s: int = 15):
-    data_all = pd.read_csv(DATA_DIR / "simulated_hhc_data.csv")
-    teams_info = pd.read_csv(DATA_DIR / "teams_info.csv")
+    data_all, teams_info, routing_meta = prepare_scenario(force=False)
     rl_stats = load_rl_day_stats()
     rl_by_day = rl_stats.set_index("dia")
 
@@ -539,8 +472,11 @@ def main(time_limit_s: int = 15):
     solver_rows = []
 
     days = sorted(data_all["day"].unique())
-    print(f"OR-Tools VRP-TW baseline on {len(days)} days "
-          f"({len(data_all)} patients, {len(teams_info)} teams), seed={GLOBAL_SEED}")
+    print(
+        f"OR-Tools VRP-TW baseline on {len(days)} days "
+        f"({len(data_all)} patients, {len(teams_info)} teams), seed={GLOBAL_SEED} "
+        f"· {CITY_NAME} · routing={routing_meta.get('backend')}"
+    )
 
     for day in days:
         df_day = data_all[data_all["day"] == day].copy().reset_index(drop=True)
@@ -600,8 +536,18 @@ def main(time_limit_s: int = 15):
                 df_day,
                 teams_info,
                 1,
-                FIG_DIR / "mapa_solucion_ortools_dia1.png",
+                save_path=FIG_DIR / "mapa_solucion_ortools_dia1.png",
                 title_prefix="OR-Tools VRP-TW",
+                cache_prefix="ortools",
+            )
+            write_solution_html(
+                pd.DataFrame(visits),
+                df_day,
+                teams_info,
+                1,
+                FIG_DIR / "mapa_solucion_ortools_dia1.html",
+                title_prefix="OR-Tools VRP-TW",
+                cache_prefix="ortools",
             )
 
     df_cmp = pd.DataFrame(day_rows)
@@ -620,7 +566,9 @@ def main(time_limit_s: int = 15):
         "n_patients_per_day": int(df_cmp["demand"].iloc[0]),
         "n_teams": int(len(teams_info)),
         "model": "multi-depot VRPTW soft time windows (OR-Tools routing)",
-        "travel_model": "int(||Δpos||*10*5) minutes — same as RL env",
+        "travel_model": "OSM drive-network minutes — same cached matrix as RL env",
+        "city": CITY_NAME,
+        "routing_backend": routing_meta.get("backend"),
         "ortools_status_counts": df_cmp["ortools_status"].value_counts().to_dict(),
         "ortools_ventana_pct": round(100.0 * ort_ok / ort_vis, 1) if ort_vis else 0.0,
         "ortools_in_window": ort_ok,
