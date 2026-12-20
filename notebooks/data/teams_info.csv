@@ -1,5 +1,5 @@
-team_id,team_type,base_lat,base_lon
-E1,A,2.0,2.0
-E2,B,7.0,8.0
-E3,A,4.0,6.0
-E4,B,8.0,3.0
+team_id,team_type,base_name,base_address,base_lat,base_lon,geocode_query,geocode_lat,geocode_lon,snap_m,city
+E1,A,Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre,"Santos Dumont 999, Independencia, Santiago, Chile",-33.421105,-70.6522,Hospital Clínico de la Universidad de Chile Dr. Jose Joaquín Aguirre,-33.4202198,-70.6520549,99.1,Santiago de Chile
+E2,B,Hospital del Salvador,"Av. Salvador 364, Providencia, Santiago, Chile",-33.437697,-70.623908,"Hospital del Salvador, Providencia, Santiago, Chile",-33.4373743,-70.6240377,37.8,Santiago de Chile
+E3,A,Hospital San Juan de Dios,"Huérfanos 3255, Santiago, Chile",-33.443079,-70.678715,"Hospital San Juan de Dios, Santiago, Chile",-33.4430928,-70.6790568,31.8,Santiago de Chile
+E4,B,Hospital Clínico Universidad Católica,"Marcoleta 367, Santiago, Chile",-33.442356,-70.640224,"Hospital Clínico Universidad Católica, Marcoleta 367, Santiago",-33.4420485,-70.6404041,38.0,Santiago de Chile

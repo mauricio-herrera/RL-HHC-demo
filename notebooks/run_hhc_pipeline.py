@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """End-to-end HHC RL pipeline: simulate → train DQN → evaluate → figures.
 
-Scaled demo: 15 patients/day × 4 teams × 20 days.
-Tuned for higher in-window visit rate vs the prior 8-patient / ~48.1% baseline.
+Scaled demo: 15 patients/day × 4 teams × 20 days on real Santiago coordinates
+with road-network travel times (OSRM / OSM graph), not Euclidean distance.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+_NB_DIR = Path(__file__).resolve().parent
+if str(_NB_DIR) not in sys.path:
+    sys.path.insert(0, str(_NB_DIR))
 
 import gymnasium as gym
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -24,6 +28,19 @@ from gymnasium import spaces
 from stable_baselines3 import DQN
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.monitor import Monitor
+
+from geo_maps import plot_day_map, plot_solution_map, write_day_html, write_solution_html
+from geo_routing import (
+    CITY_AREA,
+    CITY_NAME,
+    N_DIAS,
+    N_PACIENTES,
+    N_TEAMS,
+    get_travel_store,
+    normalize_latlon,
+    prepare_scenario,
+    simular_pacientes,
+)
 
 ROOT = Path(__file__).resolve().parent
 FIG_DIR = ROOT / "figures"
@@ -34,10 +51,6 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 GLOBAL_SEED = 42
 np.random.seed(GLOBAL_SEED)
 
-# --- Scale: clearly above previous 8 patients/day ---
-N_TEAMS = 4
-N_PACIENTES = 15
-N_DIAS = 20
 TRAIN_TIMESTEPS = 320_000
 
 COLORS = {
@@ -47,42 +60,15 @@ COLORS = {
     "accent": "#264653",
 }
 
+# Filled by main() / notebook after prepare_scenario(); placeholders keep imports cheap.
 teams_info = pd.DataFrame(
     {
         "team_id": [f"E{i+1}" for i in range(N_TEAMS)],
         "team_type": ["A", "B", "A", "B"],
-        "base_lat": [2.0, 7.0, 4.0, 8.0],
-        "base_lon": [2.0, 8.0, 6.0, 3.0],
+        "base_lat": [-33.42, -33.44, -33.44, -33.44],
+        "base_lon": [-70.65, -70.62, -70.68, -70.64],
     }
 )
-
-
-def simular_pacientes(ndias=N_DIAS, npac=N_PACIENTES, rng=None):
-    """Simulate daily demand with staggered windows to keep high window-% feasible at scale."""
-    rng = rng or np.random.default_rng(GLOBAL_SEED)
-    rows = []
-    for d in range(ndias):
-        # Spread window starts across the working day (staggered slots)
-        slot_starts = np.linspace(8, 14, npac)
-        for i in range(npac):
-            start = int(round(slot_starts[i] + float(rng.uniform(-0.4, 0.4))))
-            start = int(np.clip(start, 8, 15))
-            # Windows of 3–4 h (slightly more open than 2–3 h) for larger fleets
-            end = start + int(rng.integers(3, 5))
-            end = min(end, 18)
-            rows.append(
-                {
-                    "day": d + 1,
-                    "patient_id": f"P{i+1}_Day{d+1}",
-                    "lat": float(rng.uniform(1, 9)),
-                    "lon": float(rng.uniform(1, 9)),
-                    "window_start": f"{start:02d}:00",
-                    "window_end": f"{end:02d}:00",
-                    "estimated_care_time": int(rng.integers(20, 40)),
-                    "required_team_type": str(rng.choice(["A", "B"])),
-                }
-            )
-    return pd.DataFrame(rows)
 
 
 class RealisticHomeCareEnv(gym.Env):
@@ -97,6 +83,7 @@ class RealisticHomeCareEnv(gym.Env):
         n_teams=4,
         max_possible_visits_per_day=100,
         seed=GLOBAL_SEED,
+        travel_store=None,
     ):
         super().__init__()
         self.np_random, _ = gym.utils.seeding.np_random(seed)
@@ -107,6 +94,8 @@ class RealisticHomeCareEnv(gym.Env):
         self.team_types = team_types
         self.max_steps = max_possible_visits_per_day
         self._type_to_float = {"A": 0.0, "B": 1.0}
+        self.travel_store = travel_store or get_travel_store()
+        self.day = int(self.df.iloc[0]["day"]) if len(self.df) else 1
 
         low_eq = [0.0, 0.0, 0.0, 0.0] * self.n_teams
         high_eq = [10.0, 10.0, float(self.WORKING_DAY_END + 200), 1.0] * self.n_teams
@@ -127,7 +116,12 @@ class RealisticHomeCareEnv(gym.Env):
 
         sorted_team_ids = sorted(self.equipos_bases.keys())
         self.equipos_status = {
-            tid: {"pos": self.equipos_bases[tid].copy(), "time": 8 * 60, "visits": []}
+            tid: {
+                "pos": self.equipos_bases[tid].copy(),
+                "loc_id": f"BASE:{tid}",
+                "time": 8 * 60,
+                "visits": [],
+            }
             for tid in sorted_team_ids
         }
         self.patients_status = []
@@ -137,6 +131,7 @@ class RealisticHomeCareEnv(gym.Env):
             self.patients_status.append(
                 {
                     "patient_id": row["patient_id"],
+                    "loc_id": str(row["patient_id"]),
                     "pos": np.array([row["lat"], row["lon"]], dtype=float),
                     "attended": 0,
                     "window_start": w_ini,
@@ -155,12 +150,14 @@ class RealisticHomeCareEnv(gym.Env):
     def _get_obs(self):
         equipos_flat = []
         for tid in sorted(self.equipos_bases.keys()):
-            equipos_flat.extend(self.equipos_status[tid]["pos"].tolist())
+            lat_n, lon_n = normalize_latlon(*self.equipos_status[tid]["pos"].tolist())
+            equipos_flat.extend([lat_n, lon_n])
             equipos_flat.append(self.equipos_status[tid]["time"])
             equipos_flat.append(self._type_to_float.get(self.team_types[tid], 0.0))
         patients_flat = []
         for pat in self.patients_status:
-            patients_flat.extend(pat["pos"].tolist())
+            lat_n, lon_n = normalize_latlon(*pat["pos"].tolist())
+            patients_flat.extend([lat_n, lon_n])
             patients_flat.append(pat["attended"])
             patients_flat.append(pat["window_start"])
             patients_flat.append(pat["window_end"])
@@ -168,11 +165,13 @@ class RealisticHomeCareEnv(gym.Env):
             patients_flat.append(self._type_to_float.get(pat["required_team_type"], 0.0))
         return np.array(equipos_flat + patients_flat, dtype=np.float32)
 
+    def travel_minutes(self, origin_id, dest_id) -> int:
+        return int(self.travel_store.minutes(self.day, origin_id, dest_id))
+
     def _estimate_arrival(self, team_id, patient_idx):
         team = self.equipos_status[team_id]
         pat = self.patients_status[patient_idx]
-        dist = np.linalg.norm(team["pos"] - pat["pos"]) * 10
-        travel_time = int(dist * 5)
+        travel_time = self.travel_minutes(team["loc_id"], pat["loc_id"])
         arrival = team["time"] + travel_time
         if arrival < pat["window_start"]:
             arrival = pat["window_start"]
@@ -207,12 +206,13 @@ class RealisticHomeCareEnv(gym.Env):
         sorted_team_ids = sorted(self.equipos_bases.keys())
         team_id = sorted_team_ids[team_idx]
 
-        team_current_pos = self.equipos_status[team_id]["pos"]
+        team_current_loc = self.equipos_status[team_id]["loc_id"]
         team_current_time = self.equipos_status[team_id]["time"]
         team_type = self.team_types[team_id]
 
         patient_info = self.patients_status[patient_idx]
         patient_pos = patient_info["pos"]
+        patient_loc = patient_info["loc_id"]
         patient_attended = patient_info["attended"]
         patient_w_start = patient_info["window_start"]
         patient_w_end = patient_info["window_end"]
@@ -231,8 +231,7 @@ class RealisticHomeCareEnv(gym.Env):
         self.invalid_action_count = self.invalid_action_count + 1 if is_invalid_action else 0
 
         if not is_invalid_action:
-            dist = np.linalg.norm(team_current_pos - patient_pos) * 10
-            travel_time = int(dist * 5)
+            travel_time = self.travel_minutes(team_current_loc, patient_loc)
             arrival_time_at_patient = team_current_time + travel_time
 
             late_penalty = 0.0
@@ -251,6 +250,7 @@ class RealisticHomeCareEnv(gym.Env):
                 overtime_penalty = (visit_end_time - self.WORKING_DAY_END) * 1.2
 
             self.equipos_status[team_id]["pos"] = patient_pos.copy()
+            self.equipos_status[team_id]["loc_id"] = patient_loc
             self.equipos_status[team_id]["time"] = visit_end_time
             self.patients_status[patient_idx]["attended"] = 1
             self.patients_status[patient_idx]["actual_arrival_time"] = arrival_time_at_patient
@@ -304,11 +304,9 @@ class RealisticHomeCareEnv(gym.Env):
         if done:
             final_overtime_penalty = 0.0
             for tid in sorted(self.equipos_bases.keys()):
-                team_final_pos = self.equipos_status[tid]["pos"]
+                team_final_loc = self.equipos_status[tid]["loc_id"]
                 team_final_time = self.equipos_status[tid]["time"]
-                base_pos = self.equipos_bases[tid]
-                return_dist = np.linalg.norm(team_final_pos - base_pos) * 10
-                return_travel_time = int(return_dist * 5)
+                return_travel_time = self.travel_minutes(team_final_loc, f"BASE:{tid}")
                 arrival_at_base = team_final_time + return_travel_time
                 if arrival_at_base > self.WORKING_DAY_END:
                     final_overtime_penalty += (arrival_at_base - self.WORKING_DAY_END) * 2.0
@@ -352,6 +350,7 @@ class MultiDayHomeCareEnv(gym.Env):
             n_teams=n_teams,
             max_possible_visits_per_day=n_teams * n_pacientes * 3,
             seed=seed,
+            travel_store=get_travel_store(),
         )
         self.observation_space = self._env.observation_space
         self.action_space = self._env.action_space
@@ -369,6 +368,7 @@ class MultiDayHomeCareEnv(gym.Env):
             n_teams=self.n_teams,
             max_possible_visits_per_day=self.n_teams * self.n_pacientes * 3,
             seed=seed if seed is not None else GLOBAL_SEED,
+            travel_store=get_travel_store(),
         )
         return self._env.reset(seed=seed)
 
@@ -501,6 +501,7 @@ def evaluar_modelo(model, data_all, team_dict, team_type_dict, n_teams, n_pacien
             n_teams=n_teams,
             max_possible_visits_per_day=n_teams * n_pacientes * 3,
             seed=GLOBAL_SEED,
+            travel_store=get_travel_store(),
         )
         obs, _ = env_eval.reset()
         done = truncated = False
@@ -538,119 +539,6 @@ def minutes_to_hhmm(m):
     return f"{int(m // 60):02d}:{int(m % 60):02d}"
 
 
-def plot_day_map(df_day, teams_df, day, save_path=None):
-    fig, ax = plt.subplots(figsize=(8.5, 7.5))
-    ax.set_facecolor("#F4F7FA")
-    ax.grid(True, color="#D7DEE7", linestyle="--", alpha=0.9)
-    for _, t in teams_df.iterrows():
-        ax.scatter(t["base_lon"], t["base_lat"], marker="s", s=180, c="#264653", zorder=5)
-        ax.annotate(t["team_id"], (t["base_lon"], t["base_lat"]), textcoords="offset points", xytext=(6, 6), fontsize=9)
-    for _, p in df_day.iterrows():
-        ax.scatter(p["lon"], p["lat"], c="#E76F51", s=70, zorder=4)
-        ax.annotate(
-            f'{p["patient_id"].split("_")[0]}\n{p["window_start"]}-{p["window_end"]}\nTipo {p["required_team_type"]}',
-            (p["lon"], p["lat"]),
-            textcoords="offset points",
-            xytext=(6, -4),
-            fontsize=6.5,
-        )
-    ax.set_xlim(-0.2, 10.2)
-    ax.set_ylim(-0.2, 10.2)
-    ax.set_title(f"Mapa operativo — bases y pacientes (Día {day})")
-    ax.legend(
-        handles=[
-            mpatches.Patch(color="#264653", label="Base equipo"),
-            mpatches.Patch(color="#E76F51", label="Paciente"),
-        ],
-        loc="upper left",
-    )
-    fig.tight_layout()
-    if save_path:
-        fig.savefig(save_path, dpi=140, bbox_inches="tight")
-    plt.close(fig)
-
-
-def plot_solution_map(df_day_it, df_day, teams_df, day, save_path=None):
-    if df_day_it.empty:
-        return
-    fig, ax = plt.subplots(figsize=(9.5, 8.2))
-    ax.set_facecolor("#F4F7FA")
-    pos = {r["patient_id"]: (r["lon"], r["lat"]) for _, r in df_day.iterrows()}
-    bases = {r["team_id"]: (r["base_lon"], r["base_lat"]) for _, r in teams_df.iterrows()}
-    team_type = {r["team_id"]: r["team_type"] for _, r in teams_df.iterrows()}
-    ax.grid(True, color="#D7DEE7", linestyle="--", alpha=0.9)
-
-    team_ids = sorted(df_day_it["team_id"].unique())
-    for i, tid in enumerate(team_ids):
-        color = COLORS["teams"][i % len(COLORS["teams"])]
-        visits = df_day_it[df_day_it["team_id"] == tid].sort_values("order_in_day_for_team")
-        path = [(bases[tid][0], bases[tid][1])]
-        for _, v in visits.iterrows():
-            path.append(pos[v["patient_id"]])
-        for a, b in zip(path[:-1], path[1:]):
-            ax.annotate(
-                "",
-                xy=b,
-                xytext=a,
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=2.0, mutation_scale=12, shrinkA=5, shrinkB=8),
-                zorder=3,
-            )
-        xs, ys = zip(*path)
-        ax.plot(xs, ys, color=color, linewidth=1.1, alpha=0.35, zorder=2)
-        ax.scatter(bases[tid][0], bases[tid][1], marker="s", s=200, color=color, zorder=6, edgecolor="white")
-        for _, v in visits.iterrows():
-            lon, lat = pos[v["patient_id"]]
-            ax.annotate(
-                str(int(v["order_in_day_for_team"])),
-                (lon, lat),
-                textcoords="offset points",
-                xytext=(-12, 9),
-                fontsize=8,
-                fontweight="bold",
-                color="white",
-                bbox=dict(boxstyle="circle,pad=0.2", fc=color, ec="white"),
-                zorder=7,
-            )
-
-    visit_meta = df_day_it.set_index("patient_id")
-    for _, p in df_day.iterrows():
-        pid = p["patient_id"]
-        if pid not in visit_meta.index:
-            continue
-        meta = visit_meta.loc[pid]
-        if isinstance(meta, pd.DataFrame):
-            meta = meta.iloc[0]
-        color = COLORS["in_window"] if bool(meta["is_in_window"]) else COLORS["out_window"]
-        hora = minutes_to_hhmm(meta["arrival_time"])
-        ax.scatter(p["lon"], p["lat"], c=color, s=110, zorder=5, edgecolor="white")
-        ax.annotate(
-            f'{pid.split("_")[0]} · {hora}\n{meta["team_id"]} · {p["window_start"]}-{p["window_end"]}',
-            (p["lon"], p["lat"]),
-            textcoords="offset points",
-            xytext=(9, -7),
-            fontsize=7,
-            color=COLORS["accent"],
-            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#CFD8E3", alpha=0.9, lw=0.6),
-        )
-
-    ax.set_xlim(-0.2, 10.2)
-    ax.set_ylim(-0.2, 10.2)
-    ax.set_title(f"Mapa de la solución — rutas, orden y ventanas (Día {day})")
-    legend_handles = [
-        mpatches.Patch(color=COLORS["in_window"], label="Visita en ventana"),
-        mpatches.Patch(color=COLORS["out_window"], label="Visita fuera de ventana"),
-    ]
-    for i, tid in enumerate(team_ids):
-        legend_handles.append(
-            mpatches.Patch(color=COLORS["teams"][i % len(COLORS["teams"])], label=f"Ruta {tid} (tipo {team_type[tid]})")
-        )
-    ax.legend(handles=legend_handles, loc="upper left", fontsize=8)
-    fig.tight_layout()
-    if save_path:
-        fig.savefig(save_path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-
-
 def plot_gantt(df_day_it, day, save_path=None):
     if df_day_it.empty:
         return
@@ -679,20 +567,27 @@ def plot_gantt(df_day_it, day, save_path=None):
 
 
 def main():
-    data_all = simular_pacientes()
+    global teams_info
+    data_all, teams_info, routing_meta = prepare_scenario(force=False)
     team_dict = teams_info.set_index("team_id")[["base_lat", "base_lon"]].T.to_dict("list")
     team_type_dict = teams_info.set_index("team_id")["team_type"].to_dict()
-    data_all.to_csv(DATA_DIR / "simulated_hhc_data.csv", index=False)
-    teams_info.to_csv(DATA_DIR / "teams_info.csv", index=False)
 
-    print(f"Scale: {N_PACIENTES} patients/day × {N_TEAMS} teams × {N_DIAS} days "
-          f"(total demand={len(data_all)})")
+    print(
+        f"Scale: {N_PACIENTES} patients/day × {N_TEAMS} teams × {N_DIAS} days "
+        f"(total demand={len(data_all)}) · {CITY_NAME} · routing={routing_meta.get('backend')}"
+    )
 
     plot_day_map(
         data_all[data_all["day"] == 1],
         teams_info,
         1,
         save_path=FIG_DIR / "mapa_dia1.png",
+    )
+    write_day_html(
+        data_all[data_all["day"] == 1],
+        teams_info,
+        1,
+        FIG_DIR / "mapa_dia1.html",
     )
 
     reward_cb = RewardTrackingCallback(window=40)
@@ -839,8 +734,15 @@ def main():
         demo = df_it_sorted[df_it_sorted["day"] == 1]
         demo_df = data_all[data_all["day"] == 1]
         plot_gantt(demo, 1, save_path=FIG_DIR / "gantt_dia1.png")
-        plot_solution_map(demo, demo_df, teams_info, 1, save_path=FIG_DIR / "mapa_solucion_dia1.png")
-        plot_solution_map(demo, demo_df, teams_info, 1, save_path=FIG_DIR / "rutas_dia1.png")
+        plot_solution_map(
+            demo, demo_df, teams_info, 1, save_path=FIG_DIR / "mapa_solucion_dia1.png", title_prefix="RL"
+        )
+        plot_solution_map(
+            demo, demo_df, teams_info, 1, save_path=FIG_DIR / "rutas_dia1.png", title_prefix="RL"
+        )
+        write_solution_html(
+            demo, demo_df, teams_info, 1, FIG_DIR / "mapa_solucion_dia1.html", title_prefix="RL"
+        )
         df_it_sorted.to_excel(DATA_DIR / "itinerario_rl_hhc.xlsx", index=False)
 
     metrics = {
@@ -856,6 +758,12 @@ def main():
         "baseline_ventana_pct": 48.1,
         "baseline_avg_reward": -4647.14,
         "baseline_n_pacientes": 8,
+        "city": CITY_NAME,
+        "area": CITY_AREA,
+        "routing_backend": routing_meta.get("backend"),
+        "travel_model": "OSM drive-network minutes (OSRM or local OSMnx graph)",
+        "prior_synthetic_ventana_pct": 64.3,
+        "prior_synthetic_avg_reward": -4600.04,
         "df_stats": df_stats.to_dict(orient="records"),
     }
     (DATA_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))

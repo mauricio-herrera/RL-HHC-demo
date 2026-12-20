@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_f7f45d19f41c4adc2c5291d43351cc82 {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+</head>
+<body>
+    
+    <div style="position:fixed;top:12px;left:50px;z-index:9999;background:white;padding:8px 12px;border:1px solid #ccc;font-family:sans-serif;font-size:13px;">HHC Santiago de Chile — mapa operativo día 1</div>
+    
+            <div class="folium-map" id="map_f7f45d19f41c4adc2c5291d43351cc82" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_f7f45d19f41c4adc2c5291d43351cc82 = L.map(
+                "map_f7f45d19f41c4adc2c5291d43351cc82",
+                {
+                    center: [-33.44, -70.6425],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_89641350ef48f182610b7fd3f169402f = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_89641350ef48f182610b7fd3f169402f.addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            map_f7f45d19f41c4adc2c5291d43351cc82.fitBounds(
+                [[-33.475, -70.695], [-33.405, -70.59]],
+                {}
+            );
+        
+    
+            var marker_d2793c82ea102cd53b7d89948f137d1c = L.marker(
+                [-33.421105, -70.6522],
+                {
+}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            var icon_2aa12c30551fed6b43d0f2526b780e0e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "plus-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_908508691fc71731d49e33f26769149d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_11dbd57b292fb2b18c903c5969613385 = $(`<div id="html_11dbd57b292fb2b18c903c5969613385" style="width: 100.0%; height: 100.0%;">E1 tipo A<br>Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre</div>`)[0];
+                popup_908508691fc71731d49e33f26769149d.setContent(html_11dbd57b292fb2b18c903c5969613385);
+            
+        
+
+        marker_d2793c82ea102cd53b7d89948f137d1c.bindPopup(popup_908508691fc71731d49e33f26769149d)
+        ;
+
+        
+    
+    
+            marker_d2793c82ea102cd53b7d89948f137d1c.bindTooltip(
+                `<div>
+                     E1 · Hospital Clínico de la Universidad de Chile Dr. José Joaquín Aguirre
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_d2793c82ea102cd53b7d89948f137d1c.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_d2793c82ea102cd53b7d89948f137d1c.setIcon(icon_2aa12c30551fed6b43d0f2526b780e0e);
+            
+    
+            var marker_e4e58af93231e81a56f7c288dc229f75 = L.marker(
+                [-33.437697, -70.623908],
+                {
+}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            var icon_88b8ae1a159b715606d265ee72a74f57 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "plus-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_9653d7852481f175d08f57fe4ced1777 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_49cdf8eda248b0ace22ae24a2e11d8c8 = $(`<div id="html_49cdf8eda248b0ace22ae24a2e11d8c8" style="width: 100.0%; height: 100.0%;">E2 tipo B<br>Hospital del Salvador</div>`)[0];
+                popup_9653d7852481f175d08f57fe4ced1777.setContent(html_49cdf8eda248b0ace22ae24a2e11d8c8);
+            
+        
+
+        marker_e4e58af93231e81a56f7c288dc229f75.bindPopup(popup_9653d7852481f175d08f57fe4ced1777)
+        ;
+
+        
+    
+    
+            marker_e4e58af93231e81a56f7c288dc229f75.bindTooltip(
+                `<div>
+                     E2 · Hospital del Salvador
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_e4e58af93231e81a56f7c288dc229f75.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_e4e58af93231e81a56f7c288dc229f75.setIcon(icon_88b8ae1a159b715606d265ee72a74f57);
+            
+    
+            var marker_c3d706a652bd83ffe42ff9b1d46191b6 = L.marker(
+                [-33.443079, -70.678715],
+                {
+}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            var icon_25d9d2ddc1f71253479866c23dd9f46a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "plus-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_4322144b7961c816fbce08e4d5c91486 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ae5ea43ac0d33b6d7ca5ddd4cdf49158 = $(`<div id="html_ae5ea43ac0d33b6d7ca5ddd4cdf49158" style="width: 100.0%; height: 100.0%;">E3 tipo A<br>Hospital San Juan de Dios</div>`)[0];
+                popup_4322144b7961c816fbce08e4d5c91486.setContent(html_ae5ea43ac0d33b6d7ca5ddd4cdf49158);
+            
+        
+
+        marker_c3d706a652bd83ffe42ff9b1d46191b6.bindPopup(popup_4322144b7961c816fbce08e4d5c91486)
+        ;
+
+        
+    
+    
+            marker_c3d706a652bd83ffe42ff9b1d46191b6.bindTooltip(
+                `<div>
+                     E3 · Hospital San Juan de Dios
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_c3d706a652bd83ffe42ff9b1d46191b6.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_c3d706a652bd83ffe42ff9b1d46191b6.setIcon(icon_25d9d2ddc1f71253479866c23dd9f46a);
+            
+    
+            var marker_077f4fa20e7b381d4b595b33a9f3bd9a = L.marker(
+                [-33.442356, -70.640224],
+                {
+}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            var icon_be43900b2c76f80bb7685042bcc3a056 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "darkblue",
+  "iconColor": "white",
+  "icon": "plus-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_ef0b613b8f7125c4540dd80871b00f38 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_56c8e0533d2259d9a5af842a4e2170ca = $(`<div id="html_56c8e0533d2259d9a5af842a4e2170ca" style="width: 100.0%; height: 100.0%;">E4 tipo B<br>Hospital Clínico Universidad Católica</div>`)[0];
+                popup_ef0b613b8f7125c4540dd80871b00f38.setContent(html_56c8e0533d2259d9a5af842a4e2170ca);
+            
+        
+
+        marker_077f4fa20e7b381d4b595b33a9f3bd9a.bindPopup(popup_ef0b613b8f7125c4540dd80871b00f38)
+        ;
+
+        
+    
+    
+            marker_077f4fa20e7b381d4b595b33a9f3bd9a.bindTooltip(
+                `<div>
+                     E4 · Hospital Clínico Universidad Católica
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_077f4fa20e7b381d4b595b33a9f3bd9a.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_077f4fa20e7b381d4b595b33a9f3bd9a.setIcon(icon_be43900b2c76f80bb7685042bcc3a056);
+            
+    
+            var circle_marker_3ded726a7803b853c9c692e059f30f9d = L.circleMarker(
+                [-33.419345, -70.641935],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_3ded726a7803b853c9c692e059f30f9d.bindTooltip(
+                `<div>
+                     P1_Day1 · 08:00-11:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3328a89ffe6ce11ba50ba2f37eae588e = L.circleMarker(
+                [-33.44473, -70.692246],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_3328a89ffe6ce11ba50ba2f37eae588e.bindTooltip(
+                `<div>
+                     P2_Day1 · 09:00-12:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ee8139b473f4b8844d00c80e7dab063a = L.circleMarker(
+                [-33.45749, -70.68638],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_ee8139b473f4b8844d00c80e7dab063a.bindTooltip(
+                `<div>
+                     P3_Day1 · 09:00-13:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d6697830136d26fd533e6d799ba6a2b9 = L.circleMarker(
+                [-33.443046, -70.640754],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_d6697830136d26fd533e6d799ba6a2b9.bindTooltip(
+                `<div>
+                     P4_Day1 · 09:00-13:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9c4fb5eb545e832b2d60f305cc844ee0 = L.circleMarker(
+                [-33.456058, -70.658853],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_9c4fb5eb545e832b2d60f305cc844ee0.bindTooltip(
+                `<div>
+                     P5_Day1 · 10:00-14:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8d79eb87ff4aef67d42ac26440939890 = L.circleMarker(
+                [-33.417865, -70.643616],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_8d79eb87ff4aef67d42ac26440939890.bindTooltip(
+                `<div>
+                     P6_Day1 · 10:00-14:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f69d2bc197b53cbbf98d89e0b263e7b7 = L.circleMarker(
+                [-33.441208, -70.670524],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_f69d2bc197b53cbbf98d89e0b263e7b7.bindTooltip(
+                `<div>
+                     P7_Day1 · 11:00-15:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_35db83d2def45c9ece18e716be593ca0 = L.circleMarker(
+                [-33.460053, -70.652351],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_35db83d2def45c9ece18e716be593ca0.bindTooltip(
+                `<div>
+                     P8_Day1 · 11:00-15:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c398f934edfbd2f59abb4b85509f8f00 = L.circleMarker(
+                [-33.438971, -70.619536],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_c398f934edfbd2f59abb4b85509f8f00.bindTooltip(
+                `<div>
+                     P9_Day1 · 11:00-15:00 · tipo B
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_e656e70f820cf7bf17a3378efbbdd1c8 = L.circleMarker(
+                [-33.471304, -70.594061],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_e656e70f820cf7bf17a3378efbbdd1c8.bindTooltip(
+                `<div>
+                     P10_Day1 · 12:00-15:00 · tipo B
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_eef85283c8a7ade41b174a8a522e4dde = L.circleMarker(
+                [-33.43848, -70.651075],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_eef85283c8a7ade41b174a8a522e4dde.bindTooltip(
+                `<div>
+                     P11_Day1 · 12:00-15:00 · tipo B
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_e5a7d4202cd02f5f0acd34ca3c3f3500 = L.circleMarker(
+                [-33.467137, -70.679631],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_e5a7d4202cd02f5f0acd34ca3c3f3500.bindTooltip(
+                `<div>
+                     P12_Day1 · 13:00-16:00 · tipo B
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3479b29a8cf87770772ec9ce2554c698 = L.circleMarker(
+                [-33.412789, -70.604249],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_3479b29a8cf87770772ec9ce2554c698.bindTooltip(
+                `<div>
+                     P13_Day1 · 13:00-17:00 · tipo A
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c7031bc8e5aa6c2fc8f1648aa0f96a6d = L.circleMarker(
+                [-33.457785, -70.630721],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_c7031bc8e5aa6c2fc8f1648aa0f96a6d.bindTooltip(
+                `<div>
+                     P14_Day1 · 14:00-17:00 · tipo B
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f5924bc7b6012dddca9c1018598cfc9a = L.circleMarker(
+                [-33.420859, -70.687026],
+                {"bubblingMouseEvents": true, "color": "#E76F51", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E76F51", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
+            ).addTo(map_f7f45d19f41c4adc2c5291d43351cc82);
+        
+    
+            circle_marker_f5924bc7b6012dddca9c1018598cfc9a.bindTooltip(
+                `<div>
+                     P15_Day1 · 14:00-17:00 · tipo B
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+</script>
+</html>
