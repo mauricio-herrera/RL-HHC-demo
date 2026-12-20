@@ -4,6 +4,12 @@ This repository contains a proof-of-concept implementation of a Reinforcement Le
 
 The current demo uses a **real geographic setting in Santiago de Chile** and **road-network travel times** (OSRM / OpenStreetMap), with street basemaps for depots, patients, and routes.
 
+## Mapas — Día 1
+
+![Mapas de Santiago — Día 1: mapa operativo y solución RL](notebooks/figures/mapas_santiago_dia1.png)
+
+Day-1 street maps for Santiago Centro and nearby comunas: hospital bases with patients, then RL routes on the road network.
+
 ## Project Overview
 
 - **Goal:** To create a data-driven tool for automatic and dynamic scheduling of hospital-at-home teams, leveraging RL for realistic, robust, and generalizable route planning.
@@ -90,7 +96,7 @@ Travel is **not** Euclidean / straight-line. Mean off-diagonal road time in this
 - `notebooks/run_ortools_baseline.py` — Formal OR-Tools VRP-TW baseline vs RL.
 - `notebooks/geo_routing.py` — Santiago geocoding, OSRM/OSMnx travel matrices.
 - `notebooks/geo_maps.py` — Street basemap PNGs and Folium HTML maps.
-- `notebooks/figures/` — Learning curves, solution maps (RL + OR-Tools), Gantt and compliance plots.
+- `notebooks/figures/` — Learning curves, solution maps (RL + OR-Tools), Gantt and compliance plots. Combined Day-1 maps: `mapas_santiago_dia1.png`.
 - `notebooks/data/` — Demand CSV, hospital bases, itineraries, metrics, routing cache.
 - `docs/documento-tecnico-hhc-rl.md` — Documento técnico (español, TRL 2).
 - `src/ entorno.py`, `src/entrenamiento.py`, `src/evaluacion.py` — Modular scripts (optional / legacy).
@@ -101,6 +107,7 @@ Travel is **not** Euclidean / straight-line. Mean off-diagonal road time in this
 
 | Figure | Description |
 |---|---|
+| [`notebooks/figures/mapas_santiago_dia1.png`](notebooks/figures/mapas_santiago_dia1.png) | **Combined Day-1 maps** — operational layout and RL solution on the street network |
 | [`notebooks/figures/mapa_solucion_dia1.png`](notebooks/figures/mapa_solucion_dia1.png) | **RL solution map** — hospital bases, road routes, visit order, arrival time, in/out window |
 | [`notebooks/figures/mapa_solucion_dia1.html`](notebooks/figures/mapa_solucion_dia1.html) | Interactive RL Day-1 map (Leaflet / OpenStreetMap) |
 | [`notebooks/figures/mapa_dia1.png`](notebooks/figures/mapa_dia1.png) | Operational layout of hospital bases and patients (Day 1) |
@@ -115,7 +122,11 @@ Travel is **not** Euclidean / straight-line. Mean off-diagonal road time in this
 | [`notebooks/figures/mapa_solucion_ortools_dia1.html`](notebooks/figures/mapa_solucion_ortools_dia1.html) | Interactive OR-Tools Day-1 map |
 | [`notebooks/figures/ortools_runtime_objective.png`](notebooks/figures/ortools_runtime_objective.png) | OR-Tools runtime and objective by day |
 
-![Mapa de la solución — Día 1](notebooks/figures/mapa_solucion_dia1.png)
+![Mapa operativo — Día 1](notebooks/figures/mapa_dia1.png)
+
+![Mapa de la solución RL — Día 1](notebooks/figures/mapa_solucion_dia1.png)
+
+![Mapa OR-Tools — Día 1](notebooks/figures/mapa_solucion_ortools_dia1.png)
 
 ![OR-Tools vs RL](notebooks/figures/comparacion_ortools_vs_rl.png)
 
